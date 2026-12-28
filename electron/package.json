@@ -1,7 +1,7 @@
 {
   "name": "mloci",
   "productName": "Mloci",
-  "version": "1.0.0",
+  "version": "1.1.0-dev.1",
   "description": "Mloci: Válka po sto letech, realtimová strategie",
   "main": "main.js",
   "author": "Marek Chromý <krovak1@users.noreply.github.com>",
@@ -11,7 +11,7 @@
   "scripts": {
     "start": "electron .",
     "linux": "electron-builder --linux deb rpm --x64",
-    "windows": "electron-builder --win nsis --x64"
+    "windows": "electron-builder --win nsis portable --x64"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -67,7 +67,8 @@
     },
     "win": {
       "target": [
-        "nsis"
+        "nsis",
+        "portable"
       ],
       "icon": "build/icon.ico",
       "signAndEditExecutable": true
@@ -85,7 +86,10 @@
       "uninstallDisplayName": "Mloci",
       "artifactName": "mloci-${version}-setup.${ext}"
     },
-    "publish": null
+    "publish": null,
+    "portable": {
+      "artifactName": "mloci-${version}-portable.${ext}"
+    }
   },
   "desktopName": "mloci.desktop",
   "repository": {

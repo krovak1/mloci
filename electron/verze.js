@@ -4,7 +4,7 @@ const path = require('path'), fs = require('fs'), crypto = require('crypto');
 const API = 'https://api.github.com/repos/krovak1/mloci/releases/latest', ODKUD = 'https://github.com/krovak1/mloci/releases/download/';
 const cisla = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 const novejsi = (a, b) => { const x = cisla(a), y = cisla(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
-const pripona = () => { if (process.platform === 'win32') return '-setup.exe'; let o = ''; try { o = fs.readFileSync('/etc/os-release', 'utf8'); } catch { } return /^ID(_LIKE)?=.*(debian|ubuntu)/m.test(o) ? '.deb' : '.rpm'; };
+const pripona = () => { if (process.platform === 'win32') return process.env.PORTABLE_EXECUTABLE_FILE ? '-portable.exe' : '-setup.exe'; let o = ''; try { o = fs.readFileSync('/etc/os-release', 'utf8'); } catch { } return /^ID(_LIKE)?=.*(debian|ubuntu)/m.test(o) ? '.deb' : '.rpm'; };
 let nova = null, soubor = null, bezi = false;
 async function zjisti() {
   const r = await net.fetch(API, { headers: { Accept: 'application/vnd.github+json' } }); if (!r.ok) throw new Error('GitHub odpověděl ' + r.status);

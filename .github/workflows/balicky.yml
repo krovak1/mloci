@@ -1,17 +1,20 @@
 name: Balíčky
 on:
   push:
+    branches: [developer]
     tags: ['v*']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   dabing:
+    if: github.ref != 'refs/heads/developer' || contains(github.event.head_commit.message, '[build]') || github.event_name == 'workflow_dispatch'
     # namluví repliky, které v repozitáři ještě nejsou; když to nejde, balíčky vzniknou s titulky
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: ./dabing.sh
+        if: github.ref != 'refs/heads/developer'
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         with: { name: dabing, path: assets/dabing }
@@ -25,6 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: sudo apt-get update && sudo apt-get install -y rpm xvfb
+      - run: node test/film.mjs
       - run: ./electron/sestav.sh
         env: { GH_TOKEN: '' }
       - name: Nainstalovat a spustit
@@ -46,9 +50,18 @@ jobs:
         with: { node-version: 22 }
       - shell: cmd
         run: electron\sestav.bat < nul
+      - name: Zkontrolovat oba EXE
+        shell: pwsh
+        run: |
+          foreach ($kind in 'setup','portable') {
+            $file = @(Get-ChildItem "electron/vystup/*-$kind.exe")
+            if ($file.Count -ne 1 -or $file[0].Length -lt 50MB) { throw "Chybí EXE $kind" }
+          }
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: "electron/vystup/*-setup.exe", if-no-files-found: error }
+        with: { name: windows, path: "electron/vystup/*.exe", if-no-files-found: error, compression-level: 0 }
   vydani:
+    permissions:
+      contents: write
     needs: [linux, windows]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
@@ -56,6 +69,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: b, merge-multiple: true }
       - run: |
-          find b -name '*.deb' -o -name '*.rpm' -o -name '*-setup.exe' > soubory.txt
-          xargs gh release create "$GITHUB_REF_NAME" --title "Mloci ${GITHUB_REF_NAME#v}" --notes "Fedora: rpm. Ubuntu a Debian: deb. Windows: setup.exe." < soubory.txt
+          find b -name '*.deb' -o -name '*.rpm' -o -name '*-setup.exe' -o -name '*-portable.exe' > soubory.txt
+          xargs gh release create "$GITHUB_REF_NAME" --title "Mloci ${GITHUB_REF_NAME#v}" --notes "Fedora: rpm. Ubuntu a Debian: deb. Windows: setup.exe a portable.exe." < soubory.txt
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
