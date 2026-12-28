@@ -37,11 +37,12 @@ Kdo hru nemá, může se připojit i prohlížečem na adresu hostitele, napří
 | Vybrat, rámeček | levé tlačítko |
 | Povel podle cíle | pravé tlačítko |
 | Více povelů za sebou | Shift |
-| Povely a stavby | Q až B podle karty vpravo dole |
+| Povely a stavby | Podle kláves na kartě vpravo dole |
 | Uložit skupinu, vyvolat | Ctrl+1, 1 |
 | Speciální zbraně | F5, F6, F7 |
 | Nečinný dělník, armáda, hrdina | F1, F2, F3 |
-| Posun, otočení, přiblížení | šipky, Insert a Delete, kolečko |
+| Posun kamery | WASD nebo kurzor u okraje obrazovky |
+| Otočení a přiblížení | Insert a Delete, kolečko |
 | Pauza, rychlost | P, plus a mínus |
 | Rychlé uložení | F9 |
 
