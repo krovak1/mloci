@@ -2,7 +2,7 @@
 import { D, JED, BUD, VYL, STUPEN, MOC, role, TPS, POLE as C } from './sim/data.js';
 import { KDO, HLASKY, STAB } from './kampan.js';
 import { ZN } from './znaky.js';
-import { Zvuk } from './zvuk.js';
+import { Zvuk, odmlka } from './zvuk.js';
 import { MISTA } from './mista.js';
 const $ = (s, o = document) => o.querySelector(s), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), ik = t => `<img src="assets/ikony/${t}.webp" alt="" draggable="false">`, cas = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const KL = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB']; let POP = Object.fromEntries(KL.map(k => [k, k.slice(3)])); POP.KeyZ = 'Y'; navigator.keyboard?.getLayoutMap?.().then(m => { for (const k of KL) if (/^[a-z]$/i.test(m.get(k) || '')) POP[k] = m.get(k).toUpperCase(); }).catch(() => { });
@@ -31,7 +31,7 @@ export class Hud {
   stiskni(i, e) { const b = this.K?.[i]; if (!b) return false; if (b.zam) { this.H.hlaska(b.zam, 1); return true; } if (b.cd > 0) { this.H.hlaska('Ještě není připraveno', 1); return true; } Zvuk.hraj('klik'); b.f(e); this.karta(); return true; }
   // ---------- rozhovory
   rec(R) { this.fr.push(...R); if (!this.mluvi) this.dalsiRec(); }
-  dalsiRec() { const r = this.fr.shift(), el = $('#rec'); const c = this.mluvi = r ? {} : null; if (!r) { el.hidden = true; Zvuk.ticho(); return; } const k = KDO[r[0]]; el.hidden = false; el.innerHTML = `${ik(k.foto)}<div><b>${esc(k.n)}</b><p>${esc(r[1])}</p></div>`; Zvuk.rekni(k.h, r[1], k.fx).then(() => { if (this.mluvi === c) setTimeout(() => { if (this.mluvi === c) this.dalsiRec(); }, 350); }); }
+  dalsiRec() { const r = this.fr.shift(), el = $('#rec'); const c = this.mluvi = r ? {} : null; if (!r) { el.hidden = true; Zvuk.ticho(); return; } const k = KDO[r[0]]; el.hidden = false; el.innerHTML = `${ik(k.foto)}<div><b>${esc(k.n)}</b><p>${esc(r[1])}</p></div>`; Zvuk.rekni(k.h, r[1], k.fx).then(() => { if (this.mluvi === c) setTimeout(() => { if (this.mluvi === c) this.dalsiRec(); }, odmlka(r[1])); }); }
   pokec(od, text, barva) { const p = document.createElement('p'); const b = document.createElement('b'); b.textContent = od + ': '; b.style.color = barva || ''; p.append(b, text); $('#pokec').append(p); setTimeout(() => p.remove(), 12000); }
   zavri() { this.fr = []; this.mluvi = null; Zvuk.ticho(); this.e.innerHTML = ''; this.e.hidden = true; }
 }

@@ -11,14 +11,15 @@ export const KVALITY = {
   nizka: { n: 'Nízká', px: .8, stin: 1024, msaa: 0, ao: 0, zare: false, aniso: 2, tex: 512, sv: 2, ef: .5, nizka: 1 },
   stredni: { n: 'Střední', px: 1, stin: 2048, msaa: 2, ao: 7, zare: true, aniso: 4, tex: 1024, sv: 4, ef: .75 },
   vysoka: { n: 'Vysoká', px: 1.25, stin: 4096, msaa: 4, ao: 11, zare: true, aniso: 8, tex: 1024, sv: 6, ef: 1 },
-  ultra: { n: 'Ultra', px: 2, stin: 4096, msaa: 4, ao: 16, zare: true, aniso: 16, tex: 1024, sv: 8, ef: 1.3 },
+  ultra: { n: 'Ultra · 2K krajina', px: 2, stin: 4096, msaa: 4, ao: 16, zare: true, aniso: 16, tex: 2048, sv: 8, ef: 1.3 },
 };
 const RAS = { lide: [9, 3.6, .9], mloci: [1.2, 7, 4.6], zahr: [5, 2.2, 9] }, lerpU = (a, b, k) => { let d = (b - a) % 6.2831853; if (d > Math.PI) d -= 6.2831853; if (d < -Math.PI) d += 6.2831853; return a + d * k; }, SHAR = new Set();
 export class Scena {
   constructor(platno, kval, zvuk) {
     this.kv = KVALITY[kval] || KVALITY.vysoka; this.zv = zvuk; const r = this.ren = new THREE.WebGLRenderer({ canvas: platno, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.__TEST }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; this.obraz = new Obraz(r, this.kv); this.TL = new THREE.TextureLoader(); this.texC = new Map(); this.cekam = []; this.cas = 0; this.kam = new THREE.PerspectiveCamera(38, 1, 1, 900); this.K = { x: 0, z: 0, d: 46, u: 0, cd: 46, cx: 0, cz: 0, cu: 0 }; this.skala = 1; this.velikost();
   }
-  tex = (n, srgb) => { let t = this.texC.get(n); if (t) return t; let hot; this.cekam.push(new Promise(q => hot = q)); t = this.TL.load(`assets/tex/${n}${/\./.test(n) ? '' : '.webp'}`, t => { if (this.kv.tex < 1024 && t.image.width > this.kv.tex) { const c = document.createElement('canvas'); c.width = c.height = this.kv.tex; c.getContext('2d').drawImage(t.image, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; } hot(); }, null, () => { console.warn('chybí', n); hot(); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(this.kv.aniso, this.ren.capabilities.getMaxAnisotropy()); if (srgb) t.colorSpace = THREE.SRGBColorSpace; this.texC.set(n, t); return t; };
+  tex = (n, srgb) => { let t = this.texC.get(n); if (t) return t; let hot; this.cekam.push(new Promise(q => hot = q)); const hd = this.kv.tex === 2048 && /^(plaz|skala|trava|dzungle)_[dn]$/.test(n);
+    t = this.TL.load(`assets/tex/${hd ? 'ultra/' : ''}${n}${/\./.test(n) ? '' : '.webp'}`, t => { if (this.kv.tex < 1024 && t.image.width > this.kv.tex) { const c = document.createElement('canvas'); c.width = c.height = this.kv.tex; c.getContext('2d').drawImage(t.image, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; } hot(); }, null, () => { console.warn('chybí', n); hot(); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(this.kv.aniso, this.ren.capabilities.getMaxAnisotropy()); if (srgb) t.colorSpace = THREE.SRGBColorSpace; this.texC.set(n, t); return t; };
   velikost() { const c = this.ren.domElement, w = innerWidth, h = innerHeight; this.ren.setPixelRatio(Math.min(devicePixelRatio, this.kv.px > 1 ? this.kv.px : 1) * (this.kv.px < 1 ? this.kv.px : 1) * this.skala); this.ren.setSize(w, h, false); c.style.width = w + 'px'; c.style.height = h + 'px'; this.kam.aspect = w / h; this.kam.updateProjectionMatrix(); }
   uklid() { if (!this.s) return; this.s.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) m?.dispose?.(); o.dispose?.(); }); this.s = null; }
   async nacti(W, ja, krok = async () => { }) {

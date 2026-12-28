@@ -43,3 +43,13 @@ Skladby jsou převedené do formátu Opus a srovnané v hlasitosti.
 ## Dabing
 
 Hlasy Antonín a Vlasta z Microsoft Edge TTS, nahrávky vznikají skriptem `dabing.sh`.
+
+## Krajina Ultra
+
+Podklady Poly Haven (CC0) jsou uložené místně. Textury v `assets/tex/ultra` mají rozměr 2048 × 2048. Barva zahrnuje okluzi, druhá mapa obsahuje složky X a Y normály OpenGL a drsnost.
+
+- [Aerial Beach 01](https://polyhaven.com/a/aerial_beach_01) – pláž
+- [Rock 08](https://polyhaven.com/a/rock_08) – skála
+- [Rocky Terrain 02](https://polyhaven.com/a/rocky_terrain_02) – travnatá půda
+- [Brown Mud Leaves 01](https://polyhaven.com/a/brown_mud_leaves_01) – podrost
+- [Coast Rocks 02](https://polyhaven.com/a/coast_rocks_02) – model `assets/models/utes.glb`, síť zjednodušená pro opakované vykreslení, textury WebP.

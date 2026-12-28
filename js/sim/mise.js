@@ -42,6 +42,8 @@ class Mise {
   poc(id, a, b) { const c = this.s.mise.cile.find(c => c.id == id); if (c) { c.a = a; c.b = b; } }
   je(id) { return this.s.mise.cile.find(c => c.id == id)?.st == 1; } ma(id) { return this.s.mise.cile.some(c => c.id == id); }
   odpocet(text, do_s) { this.s.mise.odp = text ? { text, do: do_s } : null; }
+  uvod(R) { this.ud({ t: 'rec', R, film: 'uvod' }); }
+  predel(R) { this.ud({ t: 'rec', R, film: 'predel' }); }
   rec(R) { this.ud({ t: 'rec', R }); } znacka(kde, t = 1) { const B = this.b(kde); this.ud({ t: 'znacka', x: B.x, z: B.z, barva: t }); } kamera(kde) { const B = this.b(kde); this.ud({ t: 'kamera', x: B.x, z: B.z }); }
   odhal(kde, r = 18, t = 12) { const B = this.b(kde); this.W.odhal(0, B.x, B.z, r, t); }
   moc(vl, typ, x, z, a = 0) { const n = MOC[this.s.hr[vl].rasa].findIndex(m => m.typ == typ); this.s.hr[vl].moc[n] = 0; this.W.prikaz({ h: vl, c: 'moc', n, x, z, a, vynut: 1 }); }

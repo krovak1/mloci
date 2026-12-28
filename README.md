@@ -48,3 +48,11 @@ Kdo hru nemá, může se připojit i prohlížečem na adresu hostitele, napří
 Když se hra seká, sniž v Nastavení kvalitu obrazu.
 
 Zdroje hudby, zvuků a textur jsou v [ZDROJE.md](ZDROJE.md).
+
+## Filmové předěly
+
+Na začátku každé mise se objeví krátký zápis z deníku. Poté zazní rozhovor s titulky. Při důležitých událostech se kamera znovu přiblíží k jednotkám. Během scény stojí boj i odpočty. Mezerník posune scénu o repliku, Esc ji přeskočí celou. V Nastavení lze předěly vypnout a nechat rozhovory v běžném herním panelu.
+
+Režim **Ultra · 2K krajina** používá detailnější povrchy pláží, skal, trávy a džungle i pobřežní skaliska. Podklady fungují offline. Na pomalejší grafice zvol Vysokou nebo nižší kvalitu.
+
+Kontrolu úvodů kampaně a dostupnosti souborů dabingu spustíš příkazem `node test/film.mjs`.
