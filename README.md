@@ -37,14 +37,23 @@ Kdo hru nemá, může se připojit i prohlížečem na adresu hostitele, napří
 | Vybrat, rámeček | levé tlačítko |
 | Povel podle cíle | pravé tlačítko |
 | Více povelů za sebou | Shift |
-| Povely a stavby | Q až B podle karty vpravo dole |
+| Povely a stavby | Podle kláves na kartě vpravo dole |
 | Uložit skupinu, vyvolat | Ctrl+1, 1 |
 | Speciální zbraně | F5, F6, F7 |
 | Nečinný dělník, armáda, hrdina | F1, F2, F3 |
-| Posun, otočení, přiblížení | šipky, Insert a Delete, kolečko |
+| Posun kamery | WASD nebo kurzor u okraje obrazovky |
+| Otočení a přiblížení | Insert a Delete, kolečko |
 | Pauza, rychlost | P, plus a mínus |
 | Rychlé uložení | F9 |
 
 Když se hra seká, sniž v Nastavení kvalitu obrazu.
 
 Zdroje hudby, zvuků a textur jsou v [ZDROJE.md](ZDROJE.md).
+
+## Filmové předěly
+
+Na začátku každé mise se objeví krátký zápis z deníku. Poté zazní rozhovor s titulky. Při důležitých událostech se kamera znovu přiblíží k jednotkám. Během scény stojí boj i odpočty. Mezerník posune scénu o repliku, Esc ji přeskočí celou. V Nastavení lze předěly vypnout a nechat rozhovory v běžném herním panelu.
+
+Režim **Ultra · 2K krajina** používá detailnější povrchy pláží, skal, trávy a džungle i pobřežní skaliska. Podklady fungují offline. Na pomalejší grafice zvol Vysokou nebo nižší kvalitu.
+
+Kontrolu úvodů kampaně a dostupnosti souborů dabingu spustíš příkazem `node test/film.mjs`.

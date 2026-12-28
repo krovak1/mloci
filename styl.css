@@ -43,3 +43,17 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:
 #nacitani{position:fixed;inset:0;z-index:8;background:#0b0e0f url(assets/titul.webp) center/cover;display:grid;place-items:end start}.nac-obsah{padding:0 6vw 9vh;width:min(820px,100%);background:linear-gradient(0deg,#0b0e0fee,transparent)}#nacN{color:#ffb65c;font-weight:700}#nacT{font:700 44px/1.05 Al,serif;margin:4px 0 16px}.pas{height:6px;background:#fff2;border-radius:3px;overflow:hidden}.pas i{display:block;height:100%;width:0;background:#f0a23c;transition:width .3s}#nacS{color:#c4c8bd}
 @media(max-width:1180px){#info{flex-basis:330px}#karta{grid-template-columns:repeat(5,50px);grid-auto-rows:50px}#karta img{width:46px;height:46px}#mapka{width:170px;height:170px}#tip{bottom:190px}#rec{bottom:200px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Filmové předěly */
+.promitani :is(#hud,#hlasky,#vrstva){visibility:hidden}
+#film{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;justify-content:space-between;color:#fff7e2;background:linear-gradient(#050c10 0 5%,#050c10c9 5%,transparent 32%,transparent 50%,#03090df5 90%,#03090d 90%);overflow:auto}
+#film header,#film footer{padding:3vh 6vw}
+#film header{padding-top:7vh;display:grid;gap:4px;text-shadow:0 2px 6px black}
+#film small,#film b{font:700 clamp(14px,1.3vw,23px) As;letter-spacing:.13em;text-transform:uppercase;color:#ffd69a}
+#film strong{font:700 clamp(24px,3vw,54px) Al;line-height:1.04}
+#film footer{display:grid;gap:3vh;text-align:center;text-shadow:0 2px 5px #000}
+#film p{font:700 clamp(19px,1.9vw,34px)/1.2 Al;max-width:48em;margin:.35em auto 0;text-wrap:balance}
+#film nav{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+#film span{margin-right:auto;letter-spacing:.15em}
+#film button{font-size:clamp(14px,1.1vw,20px)}
+@media(prefers-reduced-motion:no-preference){#film{animation:nastup .5s ease-out}@keyframes nastup{from{background-color:black}}}
