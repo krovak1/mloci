@@ -1,0 +1,4 @@
+node_modules/
+electron/web/
+electron/vystup/
+electron/lan.js

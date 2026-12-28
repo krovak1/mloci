@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#333}</style><canvas id=c width=1600 height=900></canvas>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script>
+<script type=module>
+import * as THREE from 'three';import{HDRLoader}from'three/addons/loaders/HDRLoader.js';import{Vojsko}from'../js/gfx/vojsko.js';import{D,role}from'../js/sim/data.js';
+const Q=new URLSearchParams(location.search),r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});r.setSize(1600,900,false);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.85;
+const s=new THREE.Scene(),k=new THREE.PerspectiveCamera(28,16/9,.5,500);s.background=new THREE.Color('#7f8a86');
+const h=await new HDRLoader().loadAsync('../assets/sky/den.hdr');h.mapping=THREE.EquirectangularReflectionMapping;s.environment=new THREE.PMREMGenerator(r).fromEquirectangular(h).texture;s.environmentIntensity=.8;
+const l=new THREE.DirectionalLight('#fff0d8',3.6);l.position.set(30,50,25);l.castShadow=true;l.shadow.mapSize.setScalar(2048);Object.assign(l.shadow.camera,{left:-40,right:40,top:40,bottom:-40,far:150});l.shadow.normalBias=.04;s.add(l);
+const p=new THREE.Mesh(new THREE.PlaneGeometry(300,300).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#8d8468',roughness:1}));p.receiveShadow=true;s.add(p);
+const TL=new THREE.TextureLoader(),ps=[],tex=n=>{const t=TL.load('../assets/tex/'+n+'.webp',ok=>res());let res;ps.push(new Promise(q=>res=q));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
+const V=new Vojsko(s,tex),ra=Q.get('r')||'lide',L=(Q.get('t')||'').split(',').filter(Boolean),bud=Q.has('b'),typy=L.length?L:Object.keys(D).filter(t=>D[t].r==ra&&!!D[t].bud==bud&&(bud||D[t].role!='titan')),R=+Q.get('n')||(bud?5:6),m=+Q.get('m')||(bud?12:6.2);
+const barva=new THREE.Color(Q.get('c')||'#1f5fd0');
+window.kresli=(t0=3)=>{for(let i=0;i<20;i++){const T=t0+i*.05;V.zacni(T,.05);typy.forEach((t,n)=>{const d=D[t],x=(n%R-(R-1)/2)*m,z=(n/R|0)*m*1.05,o={id:n+1,typ:t,x:x+(Q.has('jdi')?0:0),y:d.kl=='vzduch'?2.5:0,z:z+(Q.has('jdi')?T*2.2-9:0),h:+Q.get('h')||.6,v:bud?.9:(+Q.get('h')||.6)+.35,t:barva,hurt:0};V.kresli(o)});V.konec()}
+const a=+Q.get('v')||.55,dst=+Q.get('d')||(bud?72:36),cy=+Q.get('y')||0,cz=((Math.ceil(typy.length/R)-1)/2)*m*1.05;k.position.set(0,cy+dst*Math.sin(a),cz+dst*Math.cos(a));k.lookAt(0,cy,cz);r.render(s,k);return [...V.mod].map(([t,m])=>t+':'+Math.round(m.dily.reduce((a,d)=>a+d.tri,0))+'/'+m.vyska.toFixed(1)).join(' ')};
+window.kresli();await Promise.all(ps);window.info=window.kresli();window.hotovo=1;
+</script>

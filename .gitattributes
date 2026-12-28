@@ -1,0 +1,9 @@
+* text=auto
+*.sh text eol=lf
+*.bat text eol=crlf
+*.glb binary
+*.hdr binary
+*.webp binary
+*.ogg binary
+*.mp3 binary
+*.woff2 binary

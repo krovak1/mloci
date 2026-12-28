@@ -1,0 +1,61 @@
+name: Balíčky
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  dabing:
+    # namluví repliky, které v repozitáři ještě nejsou; když to nejde, balíčky vzniknou s titulky
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./dabing.sh
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with: { name: dabing, path: assets/dabing }
+  linux:
+    needs: dabing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dabing, path: assets/dabing }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update && sudo apt-get install -y rpm xvfb
+      - run: ./electron/sestav.sh
+        env: { GH_TOKEN: '' }
+      - name: Nainstalovat a spustit
+        run: |
+          sudo apt-get install -y ./electron/vystup/*.deb
+          timeout 300 xvfb-run -a -s "-screen 0 1440x860x24" mloci --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --test-snimek 2>&1 | tee beh.txt
+          grep 'VYSLEDEK soket ok true' beh.txt
+        env: { TEST_SNIMEK: '${{ github.workspace }}/linux.png' }
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: "electron/vystup/*.deb\nelectron/vystup/*.rpm\nlinux.png", if-no-files-found: error }
+  windows:
+    needs: dabing
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dabing, path: assets/dabing }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - shell: cmd
+        run: electron\sestav.bat < nul
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: "electron/vystup/*-setup.exe", if-no-files-found: error }
+  vydani:
+    needs: [linux, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: b, merge-multiple: true }
+      - run: |
+          find b -name '*.deb' -o -name '*.rpm' -o -name '*-setup.exe' > soubory.txt
+          xargs gh release create "$GITHUB_REF_NAME" --title "Mloci ${GITHUB_REF_NAME#v}" --notes "Fedora: rpm. Ubuntu a Debian: deb. Windows: setup.exe." < soubory.txt
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }

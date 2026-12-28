@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#000;overflow:hidden}</style><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script><base href="../">
+<script type=module>
+window.__TEST=1;const Q=new URLSearchParams(location.search);const{Scena}=await import('../js/gfx/scena.js');const{Svet}=await import('../js/sim/svet.js');const{D}=await import('../js/sim/data.js');
+const S=new Scena(document.getElementById('c'),Q.get('q')||'vysoka');const h=(Q.get('h')||'lide,mloci').split(',');
+const W=new Svet({mapa:{seed:+Q.get('s')||7,misto:Q.get('m')||'praha',hracu:h.length,vel:+Q.get('vel')||96},hraci:h.map((r,i)=>({rasa:r,tym:i,ai:2,jm:r,barva:['#2f6fe0','#d8402f','#e0b030','#8a3fd0'][i]}))});
+const min=+Q.get('t')||0;for(let i=0;i<min*900;i++){W.krok();W.ud.length=0}
+await S.nacti(W,0);S.vse=Q.has('vse');const E=[...W.s.e.values()];const kde=Q.get('kde')||'hq';let c=kde=='boj'?E.filter(e=>e.cil&&!D[e.typ].bud)[0]:kde=='titan'?E.find(e=>D[e.typ].role=='titan'):E.find(e=>e.vl==(+Q.get('p')||0)&&D[e.typ].role=='hq');c||=E[0];
+if(Q.has('d'))S.K.d=S.K.cd=+Q.get('d');Object.assign(S.K,{x:c.x+(+Q.get('dx')||0),z:c.z+(+Q.get('dz')||0),cx:c.x+(+Q.get('dx')||0),cz:c.z+(+Q.get('dz')||0),u:+Q.get('u')||0,cu:+Q.get('u')||0});
+if(Q.has('moc')){const[r,n]=Q.get('moc').split(',').map(Number);W.prikaz({h:r,c:'moc',n,x:c.x,z:c.z,a:.6,vynut:1})}
+const n=+Q.get('n')||40;const R=S.obraz.vykresli;S.obraz.vykresli=()=>{};for(let i=0;i<n;i++){if(i==n-1)S.obraz.vykresli=R;S.pred();W.krok();S.po();W.ud.length=0;S.kresliVse(1/15,1,null)}
+window.info=JSON.stringify(S.ren.info.render)+' prvků '+W.s.e.size;window.hotovo=1;
+</script>
