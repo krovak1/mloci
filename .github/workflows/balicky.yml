@@ -1,20 +1,20 @@
 name: Balíčky
 on:
   push:
-    branches: [developer]
+    branches: [developer, main]
     tags: ['v*']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   dabing:
-    if: github.ref != 'refs/heads/developer' || contains(github.event.head_commit.message, '[build]') || github.event_name == 'workflow_dispatch'
+    if: startsWith(github.ref, 'refs/tags/v') || contains(github.event.head_commit.message, '[release]') || contains(github.event.head_commit.message, '[build]') || github.event_name == 'workflow_dispatch'
     # namluví repliky, které v repozitáři ještě nejsou; když to nejde, balíčky vzniknou s titulky
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: ./dabing.sh
-        if: github.ref != 'refs/heads/developer'
+        if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         with: { name: dabing, path: assets/dabing }
@@ -63,12 +63,18 @@ jobs:
     permissions:
       contents: write
     needs: [linux, windows]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with: { path: b, merge-multiple: true }
       - run: |
           find b -name '*.deb' -o -name '*.rpm' -o -name '*-setup.exe' -o -name '*-portable.exe' > soubory.txt
-          xargs gh release create "$GITHUB_REF_NAME" --title "Mloci ${GITHUB_REF_NAME#v}" --notes "Fedora: rpm. Ubuntu a Debian: deb. Windows: setup.exe a portable.exe." < soubory.txt
+          mapfile -t files < soubory.txt
+          [[ ${#files[@]} == 4 ]]
+          tag="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            tag=v$(gh api "repos/$GH_REPO/contents/electron/package.json?ref=$GITHUB_SHA" --jq .content | base64 -d | jq -r .version)
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Mloci ${tag#v}" --notes "Česká i anglická verze s dabingem, nové příběhové scény, menší jednotky a upravený HUD. Kameru ovládáš klávesami WASD nebo kurzorem u okraje mapy. Pro Fedoru stáhni RPM, pro Debian a Ubuntu DEB. Windows nabízí instalátor Setup i přenosnou verzi Portable." "${files[@]}"
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }

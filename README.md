@@ -57,3 +57,9 @@ Na začátku každé mise se objeví krátký zápis z deníku. Poté zazní roz
 Režim **Ultra · 2K krajina** používá detailnější povrchy pláží, skal, trávy a džungle i pobřežní skaliska. Podklady fungují offline. Na pomalejší grafice zvol Vysokou nebo nižší kvalitu.
 
 Kontrolu úvodů kampaně a dostupnosti souborů dabingu spustíš příkazem `node test/film.mjs`.
+
+## Čeština / English
+
+V hlavní nabídce přepneš jazyk tlačítkem **English** nebo **Čeština** vpravo nahoře. Hra si volbu zapamatuje. Uložené pozice i postup kampaní jsou pro oba jazyky společné.
+
+Select **English** at the top right of the main menu for English menus, objectives, subtitles and voices. Both voice packs are included for offline play. Use WASD or move the pointer to the screen edges to pan. Press Space for the next line or Esc to skip a cinematic.

@@ -1,1 +1,1 @@
-export const VERZE = '1.1.0-dev.1';
+export const VERZE = '1.1.0';
