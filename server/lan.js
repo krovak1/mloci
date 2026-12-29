@@ -3,7 +3,12 @@
 const http = require('http'), crypto = require('crypto'), dgram = require('dgram'), os = require('os'), fs = require('fs'), path = require('path');
 const PORT = 27960, UDP = 27961, KROK = 133; // jeden tah = dva tiky simulace
 const TYPY = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript', css: 'text/css; charset=utf-8', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', ogg: 'audio/ogg', mp3: 'audio/mpeg', glb: 'model/gltf-binary', woff2: 'font/woff2', hdr: 'application/octet-stream', svg: 'image/svg+xml' };
-const adresy = () => Object.values(os.networkInterfaces()).flat().filter(a => a && a.family === 'IPv4' && !a.internal).map(a => a.address);
+// Some sandboxes allow localhost but deny network interface enumeration.
+function rozhrani() {
+  try { return Object.values(os.networkInterfaces()).flat(); }
+  catch { return []; }
+}
+const adresy = () => rozhrani().filter(a => a && a.family === 'IPv4' && !a.internal).map(a => a.address);
 class Klient {
   constructor(s, srv) { this.s = s; this.srv = srv; this.b = Buffer.alloc(0); this.casti = []; this.tah = 0; s.setNoDelay(true); s.on('data', d => this.data(d)); s.on('close', () => srv.pryc(this)); s.on('error', () => s.destroy()); }
   data(d) {
@@ -19,7 +24,7 @@ class Lan {
   // ---------- hledání her v síti
   hledej() { if (this.udp) return; const u = this.udp = dgram.createSocket({ type: 'udp4', reuseAddr: true }); u.on('error', () => { try { u.close(); } catch { } this.udp = null; }); u.on('message', (m, od) => { let j; try { j = JSON.parse(m); } catch { return; } if (j.hra !== 'mloci' || typeof j.port !== 'number') return; this.nalez.set(j.id, { adresa: od.address, port: j.port, jm: String(j.jm).slice(0, 40), lidi: j.lidi | 0, max: j.max | 0, misto: String(j.misto || '').slice(0, 40), verze: String(j.verze || '').slice(0, 12), moje: j.id === this.id, t: Date.now() }); }); u.bind(UDP, () => { try { u.setBroadcast(true); } catch { } }); }
   hry() { this.hledej(); const t = Date.now(); for (const [k, h] of this.nalez) if (t - h.t > 7000) this.nalez.delete(k); return [...this.nalez.values()].filter(h => !h.moje); }
-  ohlas() { if (!this.lobby || this.lobby.bezi) return; this.hledej(); const L = this.lobby, m = Buffer.from(JSON.stringify({ hra: 'mloci', id: this.id, port: this.port, jm: L.jm, lidi: this.K.filter(k => k.slot != null).length, max: L.sloty.filter(s => s.typ !== 'zavreno').length, misto: L.nazevMista, verze: L.verze })); const cil = new Set(['255.255.255.255', '127.0.0.1']); for (const a of Object.values(os.networkInterfaces()).flat()) if (a && a.family === 'IPv4' && !a.internal) { const i = a.address.split('.').map(Number), n = a.netmask.split('.').map(Number); cil.add(i.map((x, k) => (x & n[k]) | (~n[k] & 255)).join('.')); } for (const c of cil) try { this.udp?.send(m, UDP, c, () => { }); } catch { } }
+  ohlas() { if (!this.lobby || this.lobby.bezi) return; this.hledej(); const L = this.lobby, m = Buffer.from(JSON.stringify({ hra: 'mloci', id: this.id, port: this.port, jm: L.jm, lidi: this.K.filter(k => k.slot != null).length, max: L.sloty.filter(s => s.typ !== 'zavreno').length, misto: L.nazevMista, verze: L.verze })); const cil = new Set(['255.255.255.255', '127.0.0.1']); for (const a of rozhrani()) if (a && a.family === 'IPv4' && !a.internal) { const i = a.address.split('.').map(Number), n = a.netmask.split('.').map(Number); cil.add(i.map((x, k) => (x & n[k]) | (~n[k] & 255)).join('.')); } for (const c of cil) try { this.udp?.send(m, UDP, c, () => { }); } catch { } }
   // ---------- předsálí: hostitel nastavuje, ostatní si volí rasu a barvu
   zprava(k, z) {
     const L = this.lobby; switch (z.t) {
