@@ -1,0 +1,47 @@
+name: Android – Mloci
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/vydat-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Sestavit a ověřit Android App Bundle
+        env:
+          P12: ${{ secrets.PODPIS_P12 }}
+          PASSWORD: ${{ secrets.PODPIS_HESLO }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$P12" && -n "$PASSWORD" ]]; then
+            umask 077
+            export KEYSTORE="$RUNNER_TEMP/mloci.p12" PASSFILE="$RUNNER_TEMP/mloci.pass"
+            trap 'rm -f "$KEYSTORE" "$PASSFILE"' EXIT
+            printf '%s' "$P12" | base64 -d > "$KEYSTORE"
+            printf '%s' "$PASSWORD" > "$PASSFILE"
+          else
+            echo "::notice::Bez klíče se provede jen kontrolní sestavení."
+          fi
+          unset P12 PASSWORD
+          ./android/build.sh
+          if [[ -n "${KEYSTORE:-}" ]]; then
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs android/build/*.apk | grep -F 'SHA-256 digest: 655b22b23a60af069e62f60e3b973ac9357ea68c6d369c6dfc476a2c109ef8dd'
+            echo "signed=yes" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: env.signed == 'yes'
+        with:
+          name: Mloci-Android
+          path: |
+            android/build/*.aab
+            android/build/*.apk
+          if-no-files-found: error

@@ -63,3 +63,13 @@ Kontrolu úvodů kampaně a dostupnosti souborů dabingu spustíš příkazem `n
 V hlavní nabídce přepneš jazyk tlačítkem **English** nebo **Čeština** vpravo nahoře. Hra si volbu zapamatuje. Uložené pozice i postup kampaní jsou pro oba jazyky společné.
 
 Select **English** at the top right of the main menu for English menus, objectives, subtitles and voices. Both voice packs are included for offline play. Use WASD or move the pointer to the screen edges to pan. Press Space for the next line or Esc to skip a cinematic.
+
+## Android a Google Play
+
+Android verze obsahuje offline kampaň a bitvy proti počítači, české i anglické hlasy. Vyžaduje aktuální Android System WebView s WebGL 2. Síťová hra je dostupná na počítači.
+
+Klepnutím vybereš vlastní jednotku, dalším klepnutím na mapu nebo nepřítele vydáš rozkaz. Pro rozkaz na vlastní budovu podrž prst alespoň 0,45 sekundy. Tažením posouváš kameru, dvěma prsty měníš přiblížení. Tlačítko × ruší rozkaz nebo výběr.
+
+Pro sestavení na Linuxu použij JDK 17, Android SDK 36, Build Tools 36.0.0, zip a unzip. Nastav ANDROID_HOME a spusť `./android/build.sh`. Pro podepsané výstupy nastav KEYSTORE na absolutní cestu k souboru PKCS12 s aliasem mloci a PASSFILE na absolutní cestu k souboru s heslem. Oba soubory uchovávej mimo repozitář. V adresáři android/build vznikne AAB pro Play Console a univerzální APK pro přímou instalaci.
+
+V GitHub Actions lze použít tajné hodnoty PODPIS_P12 (base64) a PODPIS_HESLO. Bez nich se spustí jen kontrolní sestavení. Při další aktualizaci zvyš versionCode v android/AndroidManifest.xml a sjednoť versionName s js/verze.js.
