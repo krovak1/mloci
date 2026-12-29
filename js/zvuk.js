@@ -1,4 +1,6 @@
 // Zvuky, hudba a hlasy. Zvuky jsou nahrávky (viz ZDROJE.md), slábnou se vzdáleností od středu pohledu.
+import { english, tr } from './jazyk.js';
+import { nactiBanku, nahravka } from './hlasy.js';
 import { KDO, HLAS_J, HLAS_ST } from './kampan.js';
 const V = { vystrel: ['vystrel0'], kanon: ['kanon0', 'kanon1'], raketa: ['raketa0'], flak: ['flak'], laserM: ['laserM0', 'laserM1', 'laserM2'], laserV: ['laserV0', 'laserV1', 'laserV2'], plazma: ['plazma0', 'plazma1', 'plazma2'], paprsek: ['paprsek0', 'paprsek1', 'paprsek2'], fuze: ['fuze'], stab: ['stab'], vybuch: ['vybuch0', 'vybuch1', 'vybuch2', 'vybuchV2'], vybuchV: ['vybuchV0', 'vybuchV1', 'vybuchV3'], kov: ['kov0', 'kov1', 'kov2'], rana: ['rana0', 'rana1'], sliz: ['sliz0', 'sliz1'], sklo: ['sklo0', 'sklo1', 'sklo2'], krok: ['krok0', 'krok1', 'krok2'], chuze: ['chuze0', 'chuze1', 'chuze2'], kopani: ['kopani0', 'kopani1', 'kopani2'], poloz: ['poloz'], hotovo: ['hotovo'], potvrd: ['potvrd'], promena: ['promena'], stit: ['stit0', 'stit1'], alarm: ['alarm'], tryska: ['tryska'], vysilacka: ['vysilacka'], splouch: ['splouch'], dest: ['dest'], giantS: ['giantS'], giantZ: ['giantZ'], beastS: ['beastS'], shriekS: ['shriekS'], bruteZ: ['bruteZ'], klik: ['klik'], vyber: ['vyber'], chyba: ['chyba'], otevri: ['otevri'], stavba: ['stavba0', 'stavba1'] };
 const HLASIT = { vystrel: .5, laserM: .3, laserV: .5, paprsek: .4, plazma: .35, fuze: .35, stab: .5, chuze: .5, kopani: .5, hrom: .6 }, MEZ = { vystrel: 5, vybuch: 6, laserM: 4, kov: 4, rana: 3, sliz: 3, raketa: 4, kanon: 5 }, NEJKR = { vystrel: .045, laserM: .05, kov: .07, rana: .08, paprsek: .06, vybuch: .05, sliz: .07, kopani: .15 };
@@ -20,7 +22,7 @@ export const Zvuk = {
   okoli(n) { if (this.ok) { this.ok.pause(); this.ok = null; } if (!n || !this.c) return; const a = this.ok = new Audio(`assets/zvuk/${{ racci: 'more', reka: 'more', noc: 'vitr' }[n] || n}.ogg`); a.loop = true; const s = this.c.createMediaElementSource(a), g = this.c.createGain(); g.gain.value = .22; s.connect(g).connect(this.gZ); a.play().catch(() => { }); },
   hudba(nal) { if (this.nalada == nal) return; this.nalada = nal; if (!this.c) return; const L = HUDBA[nal].filter(x => x != this.skl), n = L[Math.random() * L.length | 0] || HUDBA[nal][0]; this.skl = n; const st = this.hu, t = this.c.currentTime; if (st) { st.g.gain.cancelScheduledValues(t); st.g.gain.setValueAtTime(st.g.gain.value, t); st.g.gain.linearRampToValueAtTime(0, t + 2.6); setTimeout(() => st.a.pause(), 2800); } const a = new Audio(`assets/hudba/${n}.ogg`), s = this.c.createMediaElementSource(a), g = this.c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + (nal == 'boj' ? .8 : 3)); s.connect(g).connect(this.gH); a.onended = () => { if (this.hu?.a == a) { const x = this.nalada; this.nalada = null; this.hudba(x); } }; a.play().catch(() => { }); this.hu = { a, g }; },
   // ---------- hlasy: nahrávky z Edge TTS, bez nich český hlas systému, jinak zůstanou titulky
-  async nactiHlasy() { this.sez = new Set(await fetch('assets/dabing/seznam.json').then(r => r.ok ? r.json() : []).catch(() => [])); const g = () => { this.sys = speechSynthesis?.getVoices().find(v => /^cs/i.test(v.lang)); }; try { g(); speechSynthesis.onvoiceschanged = g; } catch { } },
+  async nactiHlasy() { this.sez = await nactiBanku(); const g = () => { this.sys = speechSynthesis?.getVoices().find(v => (english ? /^en/i : /^cs/i).test(v.lang)); }; try { g(); speechSynthesis.onvoiceschanged = g; } catch { } },
   retez(a, fx) {
     const c = this.c, s = c.createMediaElementSource(a);
     const filtr = c.createBiquadFilter();
@@ -65,15 +67,15 @@ export const Zvuk = {
       const titulky = () => {
         if (this.rec !== r) return;
         clearTimeout(r.timer);
-        r.timer = setTimeout(kon, 900 + text.length * 58);
+        r.timer = setTimeout(kon, 900 + tr(text).length * 58);
       };
       const system = () => {
         if (this.rec !== r || r.zaloha) return;
         r.zaloha = true;
         if (!this.sys || this.hl.rec <= .02) return titulky();
-        const u = r.u = new SpeechSynthesisUtterance(text);
+        const u = r.u = new SpeechSynthesisUtterance(tr(text));
         u.voice = this.sys;
-        u.lang = 'cs-CZ';
+        u.lang = english ? 'en-US' : 'cs-CZ';
         u.pitch = Math.max(.8, Math.min(1.18, 1 + h[1] / 120));
         u.rate = (1 + h[2] / 100) * projev(h, text);
         u.volume = Math.min(1, this.hl.rec * this.hl.celk);
@@ -83,7 +85,7 @@ export const Zvuk = {
         speechSynthesis.speak(u);
       };
       if (!this.sez?.has(id) || !this.c) return system();
-      const a = r.a = new Audio(`assets/dabing/${id}.mp3`);
+      const a = r.a = new Audio(nahravka(id));
       a.playbackRate = projev(h, text);
       a.preservesPitch = true;
       this.retez(a, fx);
@@ -95,6 +97,6 @@ export const Zvuk = {
   },
   ztlum(on) { if (!this.c) return; const t = this.c.currentTime; this.gH.gain.setTargetAtTime(this.hl.hudba * .75 * (on ? .42 : 1), t, .15); this.gZ.gain.setTargetAtTime(this.hl.zvuky * (on ? .6 : 1), t, .15); },
   ticho() { const r = this.rec; this.rec = null; if (r) { clearTimeout(r.timer); r.a?.pause(); if (r.u) speechSynthesis.cancel(); this.ztlum(0); r.ok(); } },
-  hlaska(r, ro, text) { if (this.rec || !this.c || !this.sez?.size) return; const h = hlasJ(r, ro), id = klic(h, text); if (!this.sez.has(id)) return; if (this.hla && !this.hla.ended && !this.hla.paused) return; const a = this.hla = new Audio(`assets/dabing/${id}.mp3`); this.retez(a, { mloci: 'voda', zahr: 'stroj' }[r]); a.play().catch(() => { }); },
-  stab(r, text) { const t = performance.now(); if (this.rec || !this.c || t - (this.tS || 0) < 1800) return; this.tS = t; const h = HLAS_ST[r], id = klic(h, text); if (this.sez?.has(id)) { this.hlasStabu?.pause(); const a = this.hlasStabu = new Audio(`assets/dabing/${id}.mp3`); this.retez(a, { mloci: 'voda', zahr: 'stroj', lide: 'radio' }[r]); a.play().catch(() => { }); } },
+  hlaska(r, ro, text) { if (this.rec || !this.c || !this.sez?.size) return; const h = hlasJ(r, ro), id = klic(h, text); if (!this.sez.has(id)) return; if (this.hla && !this.hla.ended && !this.hla.paused) return; const a = this.hla = new Audio(nahravka(id)); this.retez(a, { mloci: 'voda', zahr: 'stroj' }[r]); a.play().catch(() => { }); },
+  stab(r, text) { const t = performance.now(); if (this.rec || !this.c || t - (this.tS || 0) < 1800) return; this.tS = t; const h = HLAS_ST[r], id = klic(h, text); if (this.sez?.has(id)) { this.hlasStabu?.pause(); const a = this.hlasStabu = new Audio(nahravka(id)); this.retez(a, { mloci: 'voda', zahr: 'stroj', lide: 'radio' }[r]); a.play().catch(() => { }); } },
 };

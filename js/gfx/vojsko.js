@@ -28,13 +28,16 @@ export function materialRasy(r, tex) {
         gAO=mix(1.,qx.b*w.x+qy.b*w.y+qz.b*w.z,gDet)*vB.a; vec3 bz=vB.rgb*vB.rgb; bz=mix(bz,vT,tm); gP=mix(vec3(.9,vM.y,0.),gP,gDet); gZl=gP.b*gDet;
         diffuseColor.rgb=bz*gP.r*1.12;
         ${r == 'lide' ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.41,.39)*gP.r,gZl*.75);' : r == 'zahr' ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.46,.13),gZl);' : 'diffuseColor.rgb*=mix(1.,.55,gZl);'}
-        float vy=vO.y+${r == 'mloci' ? '.0' : '.0'}; float pr=smoothstep(1.25,.0,vWY-vS.y)*(.35+.65*gP.g)*${r == 'zahr' ? '.35' : '.8'}; pr*=mix(.4,1.,smoothstep(-.3,.7,n0.y+.35)); diffuseColor.rgb=mix(diffuseColor.rgb,uPrach*gP.r,pr*step(vM.z,.01));
+        float vy=vO.y+${r == 'mloci' ? '.0' : '.0'}; float pr=(1.-smoothstep(.0,1.25,vWY-vS.y))*(.35+.65*gP.g)*${r == 'zahr' ? '.35' : '.8'}; pr*=mix(.4,1.,smoothstep(-.3,.7,n0.y+.35)); diffuseColor.rgb=mix(diffuseColor.rgb,uPrach*gP.r,pr*.68*step(vM.z,.01));
         float sp=smoothstep(.15,.95,vS.z)*smoothstep(.35,.75,gP.g*.5+hs(floor(vO.xy*3.+vO.z*2.))*.35+vS.z*.35); if(vS.z<1.5) diffuseColor.rgb*=1.-.78*sp;
-        diffuseColor.rgb*=mix(.42,1.,gAO); }`)
+        diffuseColor.rgb*=mix(.54,1.,gAO);
+        diffuseColor.rgb+=tm*.06*sqrt(max(vT,vec3(0.))); }`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(vM.y,clamp(gP.g*vM.y*${r == 'zahr' ? '3.4' : r == 'mloci' ? '1.5' : '1.45'},.05,1.),gDet); ${r == 'lide' ? 'roughnessFactor=mix(roughnessFactor,.35,gZl*.7);' : r == 'zahr' ? 'roughnessFactor=mix(roughnessFactor,.22,gZl);' : ''}`)
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor=vM.x; ${r == 'lide' ? 'metalnessFactor=mix(metalnessFactor,.9,gZl*.75);' : r == 'zahr' ? 'metalnessFactor=mix(metalnessFactor,1.,gZl);' : ''}`)
       .replace('#include <normal_fragment_maps>', 'normal=normalize(vR*gN); if(!gl_FrontFacing) normal=-normal;')
-      .replace('#include <emissivemap_fragment>', `{ float em=vM.z*6.375*.42; vec3 ec=vB.rgb*vB.rgb; ec*=ec*1.4+.12; { float nv=abs(dot(normal,normalize(vViewPosition))); em*=.35+1.05*nv*nv; } if(vS.z>1.5&&vS.z<2.5) em=0.; totalEmissiveRadiance+=ec*em*(.85+.15*sin(uCas*3.+vO.y*2.)); ${r == 'mloci' ? 'totalEmissiveRadiance+=vec3(.06,.9,.68)*gZl*.5*(.6+.4*sin(uCas*2.+vO.x*1.7+vO.z));' : ''}
+      .replace('#include <emissivemap_fragment>', `{ float rim=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
+        totalEmissiveRadiance+=rim*(vec3(.035,.05,.06)+vT*.08);
+        float em=vM.z*6.375*.36; vec3 ec=vB.rgb*vB.rgb; ec*=ec*1.4+.12; { float nv=abs(dot(normal,normalize(vViewPosition))); em*=.35+1.05*nv*nv; } if(vS.z>1.5&&vS.z<2.5) em=0.; totalEmissiveRadiance+=ec*em*(.85+.15*sin(uCas*3.+vO.y*2.)); ${r == 'mloci' ? 'totalEmissiveRadiance+=vec3(.06,.9,.68)*gZl*.5*(.6+.4*sin(uCas*2.+vO.x*1.7+vO.z));' : ''}
         if(vS.x<900.){ float y=vS.x-vWY; totalEmissiveRadiance+=${r == 'lide' ? 'vec3(1.,.55,.15)' : r == 'mloci' ? 'vec3(.1,1.,.75)' : 'vec3(.65,.3,1.)'}*smoothstep(.35,0.,y)*3.; }
         if(vS.z>2.5){ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.8,1.),.65); totalEmissiveRadiance+=vec3(.12,.25,.5); roughnessFactor=.12; }
         if(vS.w>.01) { vec3 g=vS.w>1.5?vec3(1.,.12,.06):vec3(.15,.9,.5); diffuseColor.rgb=g*.3; totalEmissiveRadiance+=g*.55; } }`)
@@ -43,6 +46,9 @@ export function materialRasy(r, tex) {
 }
 function sestavModel(typ, L, fn) {
   const dily = [], mod = { dily, nohy: null, k: 1 }, m = (an, o = {}) => { const d = new Dil(L, { an, ...o }); dily.push(d); return d; }; m.nohy = (L, o) => { mod.nohy = { L, ...o }; }; m.meritko = k => { mod.k = k; }; fn(m);
+  // One scale for body, attached weapons, IK and the rendered health-bar anchor.
+  // Leave the simulation radii and buildings unchanged.
+  if (D[typ] && !D[typ].bud) mod.k *= .93;
   const kosti = new Set(), pro = dily.filter(d => d.an != 'kost' && !d.prazdny).map(d => { let s = d.stred || [0, 0, 0]; for (let r = d.rod; r; r = r.rod) s = s.map((v, i) => v + (r.stred?.[i] || 0)); return Object.assign(Object.create(d), { stred: s, P: d.P, N: d.N, puv: d }); }); okluze(pro, !D[typ]?.kl || D[typ].kl != 'vzduch'); for (const d of pro) d.puv.O = d.O; for (const d of dily) if (d.an == 'kost') okluze([d], false);
   const t = dily.find(d => d.an == 'telo'); mod.zvih = t?.zvih || 0; mod.vzn = t?.vzn || 0; for (const d of dily) if (!d.prazdny) d.geo = geometrie(d); let top = 0; for (const d of pro) for (let i = 1; i < d.P.length; i += 3) top = Math.max(top, (d.P[i] + d.stred[1]) * mod.k); mod.vyska = top; for (const d of dily) { d.tri = d.P.length / 9; d.P = d.N = d.C = d.A = d.D = d.O = null; } return mod;
 }

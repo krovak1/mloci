@@ -25,3 +25,31 @@ for (const m of MISE) {
   assert(W.mise.L(0).length && !W.s.konec, m.id);
 }
 console.log(MISE.length, 'úvodů a', seznam.size, 'nahrávek v pořádku.');
+
+// Both languages share stable Czech event IDs, including old campaign saves.
+const { EN } = await import('../js/en.js');
+const { translate } = await import('../js/jazyk.js');
+const { DOSLOV } = await import('../js/kampan.js');
+const enFile = p => new URL('../assets/english/' + p, import.meta.url);
+const enIds = new Set();
+for (const [i, block] of JSON.parse(readFileSync(enFile('index.json'))).entries()) {
+  const data = readFileSync(enFile(i + '.bin'));
+  assert.equal(data.length, block.bytes);
+  let offset = 0;
+  for (const [id,start,end] of block.lines) {
+    assert.equal(start,offset);
+    assert(end-start > 1000 && !enIds.has(id));
+    assert.equal(data.toString('ascii',start,start+3),'ID3');
+    offset = end;
+    enIds.add(id);
+  }
+  assert.equal(offset,data.length);
+}
+assert.deepEqual(enIds,seznam);
+for (const r of JSON.parse(readFileSync(soubor('texty.json')))) assert(EN[r.text],r.text);
+for (const m of MISE) for (const t of [m.uvod,...DENIK[m.id]]) assert(EN[t],t);
+assert(EN[DOSLOV]);
+assert.equal(translate('I. Pobřeží'),'I. The Coast');
+assert.equal(translate('Nový úkol: Postav Kasárna'),'New objective: Build a Barracks');
+assert.equal(translate('Útok'), 'Attack');
+console.log(enIds.size, 'English clips, subtitles and mission diaries OK.');

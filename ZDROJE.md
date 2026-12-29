@@ -53,3 +53,7 @@ Podklady Poly Haven (CC0) jsou uložené místně. Textury v `assets/tex/ultra` 
 - [Rocky Terrain 02](https://polyhaven.com/a/rocky_terrain_02) – travnatá půda
 - [Brown Mud Leaves 01](https://polyhaven.com/a/brown_mud_leaves_01) – podrost
 - [Coast Rocks 02](https://polyhaven.com/a/coast_rocks_02) – model `assets/models/utes.glb`, síť zjednodušená pro opakované vykreslení, textury WebP.
+
+## Anglické hlasy
+
+Anglické repliky jsou syntetizované lokálně přes Piper. Použité hlasy z [Piper Voices](https://huggingface.co/rhasspy/piper-voices/tree/main/en) jsou en_GB Alan a Alba a en_US Ryan a Lessac (medium). Hra obsahuje pouze hotové nahrávky. V adresáři `assets/english` leží samostatné MP3 za sebou v datových souborech. Index uchovává pro každou repliku původní ID a počáteční a koncový offset v bajtech. České nahrávky a jejich generátor zůstávají samostatné.
