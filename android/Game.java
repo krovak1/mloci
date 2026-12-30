@@ -28,8 +28,11 @@ public class Game extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        web = new WebView(this);
+        web = new GameView();
+        web.setFocusable(true);
+        web.setFocusableInTouchMode(true);
         setContentView(web);
+        web.requestFocus();
         WebSettings settings = web.getSettings();
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
@@ -57,6 +60,55 @@ public class Game extends Activity {
                 OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         web.loadUrl(ROOT + "index.html");
     }
+    // Android may report both DOWN/UP and BUTTON_PRESS/RELEASE for one click.
+    // Forward only transitions. Leave primary click, hover and touch to WebView.
+    private int buttons;
+    private static final int EXTRA = MotionEvent.BUTTON_SECONDARY | MotionEvent.BUTTON_TERTIARY;
+    private boolean mouse(MotionEvent e) {
+        if (!e.isFromSource(InputDevice.SOURCE_MOUSE) || web.getWidth() == 0 || web.getHeight() == 0)
+            return false;
+        int action = e.getActionMasked();
+        int next = e.getButtonState() & EXTRA;
+        if (action == MotionEvent.ACTION_BUTTON_PRESS) next |= e.getActionButton() & EXTRA;
+        if (action == MotionEvent.ACTION_BUTTON_RELEASE) next &= ~e.getActionButton();
+        if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_UP) next = 0;
+        int prev = buttons;
+        buttons = next;
+        boolean wheel = action == MotionEvent.ACTION_SCROLL && e.getAxisValue(MotionEvent.AXIS_VSCROLL) != 0;
+        if ((prev | next) == 0 && !wheel) return false;
+        if (prev != next || (next & MotionEvent.BUTTON_TERTIARY) != 0 || wheel) {
+            float x = e.getX()/web.getWidth(), y = e.getY()/web.getHeight();
+            float delta = wheel ? e.getAxisValue(MotionEvent.AXIS_VSCROLL) : 0;
+            web.evaluateJavascript("window.mlMouse?.("+x+","+y+","+next+","+delta+","+e.getMetaState()+")", null);
+        }
+        return true;
+    }
+    private final class GameView extends WebView {
+        GameView() { super(Game.this); }
+        @Override public boolean dispatchTouchEvent(MotionEvent e) {
+            return mouse(e) || super.dispatchTouchEvent(e);
+        }
+        @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+            return mouse(e) || super.dispatchGenericMotionEvent(e);
+        }
+    }
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (e.isFromSource(InputDevice.SOURCE_MOUSE) && k == KeyEvent.KEYCODE_BACK) return true;
+        // Handle game shortcuts before the WebView can consume them as browser commands.
+        String code = null;
+        if (k >= KeyEvent.KEYCODE_F1 && k <= KeyEvent.KEYCODE_F10)
+            code = "F" + (1+k-KeyEvent.KEYCODE_F1);
+        else if (e.isCtrlPressed() && k >= KeyEvent.KEYCODE_0 && k <= KeyEvent.KEYCODE_9)
+            code = "Digit" + (k-KeyEvent.KEYCODE_0);
+        else if (k == KeyEvent.KEYCODE_ESCAPE) code = "Escape";
+        if (code != null && web != null && e.getAction() != KeyEvent.ACTION_MULTIPLE) {
+            if (e.getRepeatCount() == 0)
+                web.evaluateJavascript("window.mlKey?.('"+code+"',"+(e.getAction()==KeyEvent.ACTION_DOWN)+","+e.getMetaState()+")",null);
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
     private void back() {
         web.evaluateJavascript("window.mobileBack?.()", handled -> {
             if (!"true".equals(handled)) finish();
@@ -65,10 +117,15 @@ public class Game extends Activity {
     @Override public void onBackPressed() { back(); }
     @Override public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
+        if (!focused) {
+            buttons = 0;
+            web.evaluateJavascript("window.mlClear?.()", null);
+        }
         if (focused) web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN);
     }
     @Override protected void onPause() {
+        buttons = 0;
         web.evaluateJavascript("window.mobilePause?.()", null);
         web.onPause();
         web.pauseTimers();

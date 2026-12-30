@@ -66,6 +66,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]'))
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - uses: actions/download-artifact@v4
         with: { path: b, merge-multiple: true }
       - run: |
@@ -76,5 +78,33 @@ jobs:
           if [[ "$GITHUB_REF" == refs/heads/main ]]; then
             tag=v$(gh api "repos/$GH_REPO/contents/electron/package.json?ref=$GITHUB_SHA" --jq .content | base64 -d | jq -r .version)
           fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "Mloci ${tag#v}" --notes "Grafický remaster všech 36 jednotek a 30 budov. Nové detaily a materiály, přepracované portréty a větší přiblížení v bitvě. V hlavním menu otevři 3D galerii a prohlédni si každý model ze všech stran. Pro Fedoru stáhni RPM, pro Debian a Ubuntu DEB. Windows nabízí instalátor Setup i přenosnou verzi Portable." "${files[@]}"
+          # Restore the locally signed APK from its release payload and the unchanged
+          # assets in this checkout. No keystore or signing credentials on the runner.
+          if [[ "$tag" == v1.2.1 ]]; then
+            for blob in 69b64e59b46a35c7640b154c4a7f3f38485eec2c 5895680bc15dcc86123f7fe202da03fca9968d08 e4824b0eb5a0173edbf6ec0deffec42cfc5ce577 42636172ea88e95028e96df7519ecc634865d263; do
+              gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/git/blobs/$blob" > "$RUNNER_TEMP/$blob"
+              cat "$RUNNER_TEMP/$blob" >> "$RUNNER_TEMP/mloci.gz"
+            done
+            gzip -dc "$RUNNER_TEMP/mloci.gz" > Mloci-1.2.1.apk
+            python3 - <<'PY'
+          import struct, zipfile
+          from pathlib import Path
+          apk = Path("Mloci-1.2.1.apk")
+          with zipfile.ZipFile(apk) as archive, apk.open("r+b") as output:
+              for item in archive.infolist():
+                  if item.compress_type or not item.filename.startswith("assets/"):
+                      continue
+                  src = Path(item.filename[7:])
+                  if ".." in src.parts or not src.is_file():
+                      continue
+                  output.seek(item.header_offset + 26)
+                  name, extra = struct.unpack("<HH", output.read(4))
+                  output.seek(name + extra, 1)
+                  assert src.stat().st_size == item.file_size
+                  output.write(src.read_bytes())
+          PY
+            echo '4e33968a30ae7a755ffd56feeadd3652b7f43a8688f554720c574ce56a8745f8  Mloci-1.2.1.apk' | sha256sum -c -
+            files+=(Mloci-1.2.1.apk)
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Mloci ${tag#v}" --notes-file RELEASE.md "${files[@]}"
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
