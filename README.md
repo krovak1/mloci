@@ -4,11 +4,11 @@ Realtimová strategie na motivy Čapkovy Války s mloky. Rok 2036, sto let po pr
 
 [Hrát v prohlížeči](https://krovak1.github.io/mloci/hrat/) · [Průvodce a LAN](https://krovak1.github.io/mloci/pruvodce.html) · [Atlas](https://krovak1.github.io/mloci/atlas.html)
 
-Kampaň otevírá ve verzi 1.3.0 dvouminutový prolog. Epilog následuje po vítězství na Tana Mase v poslední misi. Scény lze přeskočit klávesou Esc nebo tlačítkem na obrazovce.
+Kampaň otevírá dvouminutový prolog. Od verze 1.4.0 mají prolog i epilog českého a anglického vypravěče. Epilog následuje po vítězství na Tana Mase v poslední misi. Scény lze přeskočit klávesou Esc nebo tlačítkem na obrazovce.
 
 - **Kampaň:** 18 misí ve třech dějstvích, postupně za všechny tři národy, tři obtížnosti.
 - **Bitva proti počítači:** 21 míst ze skutečného světa, mapa se pokaždé vygeneruje jinak. Čtyři velikosti, čtyři obtížnosti.
-- **Hra po síti:** hostitel založí hru, ostatní ji uvidí v seznamu nebo zadají jeho adresu.
+- **Hra po síti:** hostitel založí hru, ostatní vyberou hru v seznamu nebo zadají adresu. Na telefonu lze načíst QR kód vedle adresy v předsálí hostitele a připojit se v prohlížeči.
 - **Tři národy:** Aliance, Mloci, Zahradníci. Dohromady 36 jednotek a 30 budov, každý národ má tři speciální zbraně.
 
 ## Spuštění

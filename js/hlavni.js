@@ -157,3 +157,18 @@ addEventListener('keydown', e => {
 // ---------- síť
 Object.assign(Sit.na, { start: z => { Hra.bitka(z.lobby, Sit.ja, { lan: 1 }); }, k: z => { Hra.tahy?.push({ n: z.n, L: z.L.map(p => ({ ...p, h: Hra.mapSlot[p.h] })) }); }, cekam: z => { Hra.ceka = z.jm; }, pauza: z => { Hra.pauza = z.on; Hra.hlaska(z.on ? `${z.jm} zastavil hru` : 'Pokračujeme'); }, pokec: z => { const h = Hra.W?.s.hr[Hra.mapSlot?.[z.slot]]; if (Hra.hud) Hra.hud.pokec(z.od, z.text, h?.barva); else Menu.pokec(z.od, z.text); }, odesel: z => Hra.hlaska(`${z.jm} odešel, hraje za něj počítač`), rozpad: () => Hra.hlaska('Hry se rozešly, výsledek nemusí u všech souhlasit', 1), konec: () => { if (Hra.bezi && Hra.o.lan && !Hra.konecU) { Hra.hlaska('Spojení s hostitelem se ztratilo', 1); Menu.vysledek(Hra, false, 'Spojení s hostitelem se ztratilo.'); } else if (!Hra.bezi) Menu.odpojeno?.(); }, chyba: z => { Hra.hlaska(z.text, 1); Menu.odpojeno?.(z.text); } });
 for (const k of ['celk', 'hudba', 'zvuky', 'rec']) Zvuk.hl[k] = N[k]; Zvuk.nactiHlasy(); Zvuk.hudba('titul'); Menu.start(Hra, N); window.Hra = Hra; window.KVALITY = KVALITY; { let po; try { po = sessionStorage.getItem('mloci-po'); sessionStorage.removeItem('mloci-po'); } catch { } if (po) Hra.nacti(po); }
+
+// A LAN invitation opens the host's own local page. Joining still takes one click.
+if (location.hash === '#lan' && location.protocol === 'http:') {
+  if(matchMedia('(pointer:coarse)').matches){
+    document.querySelector('meta[name=viewport]').content='width=1024';
+    const css=document.createElement('link');
+    css.rel='stylesheet';css.href='js/dotyk.css';document.head.append(css);
+    import('./dotyk.js');
+    if(!Uloz.cti('nastaveni',{}).kval)N.kval='stredni';
+  }
+  Menu.sit().then(() => {
+    const input = document.getElementById('adr');
+    if (input) input.value = location.host;
+  });
+}

@@ -62,3 +62,11 @@ for (const [shots, seconds] of [[prolog, 120], [epilog, 69]]) {
     assert(['ostrov','stanice','mlok','pobrezi','hana','oddil','spojenci'].includes(target));
   }
 }
+for(const language of ['cs','en']){
+  for(let i=0;i<prolog.length+epilog.length;i++){
+    const clip=new URL('../assets/kronika/'+language+i+'.mp3',import.meta.url);
+    assert(statSync(clip).size>10000,clip.href);
+    assert.equal(readFileSync(clip).subarray(0,3).toString(),'ID3');
+  }
+}
+console.log('32 narration files OK');
