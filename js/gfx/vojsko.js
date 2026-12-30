@@ -1,43 +1,58 @@
 // Vykreslení jednotek a budov: instancované díly, animace, kráčení s inverzní kinematikou, společný PBR materiál rasy.
 import * as THREE from 'three';
 import { Dil, LATKY, okluze, geometrie } from './stavebnice.js';
+import { remaster } from './remaster.js';
 import { MJ } from './jednotkyM.js';
 import { MB } from './budovyM.js';
 import { D } from '../sim/data.js';
 export const U = { uCas: { value: 0 }, uPrach: { value: new THREE.Color('#8a7a5c') } };
 const V3 = THREE.Vector3, M4 = THREE.Matrix4;
-export function materialRasy(r, tex) {
+export function materialRasy(r, tex, bud = false) {
+  const detail = tex(r + (bud ? '_base' : '_arm'));
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1 }), P = tex(r + '_p'), Q = tex(r + '_q'), hustota = { lide: .3, mloci: .34, zahr: .2 }[r];
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { tP: { value: P }, tQ: { value: Q }, ...U });
+    Object.assign(s.uniforms, { tFine: { value: detail }, tP: { value: P }, tQ: { value: Q }, ...U });
     s.vertexShader = 'attribute vec4 aB,aM; attribute vec3 iT; attribute vec4 iS; varying vec3 vO,vON,vT; varying vec4 vB,vM,vS; varying mat3 vR; varying float vWY,vY0;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       vO=position; vON=normal; vB=aB; vM=aM; vT=iT; vS=iS; vR=mat3(1.); vWY=position.y; vY0=0.;
       #ifdef USE_INSTANCING
       vR=mat3(instanceMatrix); float sk_=length(vR[0]); vR/=sk_; vO*=sk_; vec4 wq=instanceMatrix*vec4(position,1.); vWY=wq.y;
       #endif
       vR=mat3(viewMatrix)*vR;`);
-    s.fragmentShader = `uniform sampler2D tP,tQ; uniform float uCas; uniform vec3 uPrach; varying vec3 vO,vON,vT; varying vec4 vB,vM,vS; varying mat3 vR; varying float vWY,vY0;
+    s.fragmentShader = `uniform sampler2D tP,tQ,tFine; uniform float uCas; uniform vec3 uPrach; varying vec3 vO,vON,vT; varying vec4 vB,vM,vS; varying mat3 vR; varying float vWY,vY0;
       vec3 gP,gN; float gAO,gDet,gZl; float hs(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }\n` + s.fragmentShader
       .replace('#include <map_fragment>', `
       if(vS.x<900.){ float y=vS.x-vWY; if(y<0.) discard; }
       if(vS.w>.01){ if(mod(gl_FragCoord.x+gl_FragCoord.y,2.)<1.) discard; }
       { vec3 n0=normalize(vON), w=pow(abs(n0),vec3(6.)); w/=w.x+w.y+w.z; float h=${hustota.toFixed(3)}; vec2 ux=vO.zy*h, uy=vO.xz*h, uz=vO.xy*h;
         vec3 px=texture2D(tP,ux).rgb, py=texture2D(tP,uy).rgb, pz=texture2D(tP,uz).rgb; gP=px*w.x+py*w.y+pz*w.z;
-        vec3 qx=texture2D(tQ,ux).rgb, qy=texture2D(tQ,uy).rgb, qz=texture2D(tQ,uz).rgb; float tm=step(.501,vM.w); gDet=tm>.5?(vM.w-.502)*2.02:vM.w*2.02; gDet=clamp(gDet,0.,1.);
+        vec3 qx=texture2D(tQ,ux).rgb, qy=texture2D(tQ,uy).rgb, qz=texture2D(tQ,uz).rgb; float density=${bud ? '1.28' : '2.42'};
+        vec4 ax=texture2D(tFine,ux*density),ay=texture2D(tFine,uy*density),az=texture2D(tFine,uz*density);
+        vec4 grain=ax*w.x+ay*w.y+az*w.z;
+        gP.r=mix(gP.r,.84,.38)*(.74+.57*grain.b);
+        gP.g=mix(gP.g,grain.a,.34);
+        gP.b*=.47;
+        qx.xy=.5+(qx.xy-.5)*.51+(ax.xy-.5)*.84;
+        qy.xy=.5+(qy.xy-.5)*.51+(ay.xy-.5)*.84;
+        qz.xy=.5+(qz.xy-.5)*.51+(az.xy-.5)*.84;
+        float tm=step(.501,vM.w); gDet=tm>.5?(vM.w-.502)*2.02:vM.w*2.02; gDet=clamp(gDet,0.,1.);
         vec2 a=(qx.xy*2.-1.)*gDet, b=(qy.xy*2.-1.)*gDet, c=(qz.xy*2.-1.)*gDet; gN=normalize(n0+vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z);
         gAO=mix(1.,qx.b*w.x+qy.b*w.y+qz.b*w.z,gDet)*vB.a; vec3 bz=vB.rgb*vB.rgb; bz=mix(bz,vT,tm); gP=mix(vec3(.9,vM.y,0.),gP,gDet); gZl=gP.b*gDet;
-        diffuseColor.rgb=bz*gP.r*1.12;
+        diffuseColor.rgb=bz*gP.r*1.14;
+        // Wet skin with an olive dorsal gradient, cooler blue steel and iridescent porcelain.
+        ${r==='mloci' ? 'diffuseColor.rgb*=mix(vec3(.74,1.02,1.14),vec3(1.19,1.19,.84),smoothstep(-.4,.95,n0.y));' :
+           r==='lide' ? 'diffuseColor.rgb*=mix(vec3(.72,.86,1.07),vec3(1.08,1.06,1.),smoothstep(-.7,.76,n0.y));' :
+           'diffuseColor.rgb*=mix(vec3(.66,.62,1.08),vec3(1.12,1.03,1.),smoothstep(-.44,.95,n0.y));'}
         ${r == 'lide' ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.41,.39)*gP.r,gZl*.75);' : r == 'zahr' ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.46,.13),gZl);' : 'diffuseColor.rgb*=mix(1.,.55,gZl);'}
-        float vy=vO.y+${r == 'mloci' ? '.0' : '.0'}; float pr=(1.-smoothstep(.0,1.25,vWY-vS.y))*(.35+.65*gP.g)*${r == 'zahr' ? '.35' : '.8'}; pr*=mix(.4,1.,smoothstep(-.3,.7,n0.y+.35)); diffuseColor.rgb=mix(diffuseColor.rgb,uPrach*gP.r,pr*.68*step(vM.z,.01));
+        float vy=vO.y+${r == 'mloci' ? '.0' : '.0'}; float pr=(1.-smoothstep(.0,1.25,vWY-vS.y))*(.35+.65*gP.g)*${r == 'zahr' ? '.35' : '.8'}; pr*=mix(.4,1.,smoothstep(-.3,.7,n0.y+.35)); diffuseColor.rgb=mix(diffuseColor.rgb,uPrach*gP.r,pr*.29*step(vM.z,.01));
         float sp=smoothstep(.15,.95,vS.z)*smoothstep(.35,.75,gP.g*.5+hs(floor(vO.xy*3.+vO.z*2.))*.35+vS.z*.35); if(vS.z<1.5) diffuseColor.rgb*=1.-.78*sp;
-        diffuseColor.rgb*=mix(.54,1.,gAO);
-        diffuseColor.rgb+=tm*.06*sqrt(max(vT,vec3(0.))); }`)
+        diffuseColor.rgb*=mix(.46,1.,gAO);
+        diffuseColor.rgb+=tm*.104*sqrt(max(vT,vec3(0.))); }`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(vM.y,clamp(gP.g*vM.y*${r == 'zahr' ? '3.4' : r == 'mloci' ? '1.5' : '1.45'},.05,1.),gDet); ${r == 'lide' ? 'roughnessFactor=mix(roughnessFactor,.35,gZl*.7);' : r == 'zahr' ? 'roughnessFactor=mix(roughnessFactor,.22,gZl);' : ''}`)
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor=vM.x; ${r == 'lide' ? 'metalnessFactor=mix(metalnessFactor,.9,gZl*.75);' : r == 'zahr' ? 'metalnessFactor=mix(metalnessFactor,1.,gZl);' : ''}`)
       .replace('#include <normal_fragment_maps>', 'normal=normalize(vR*gN); if(!gl_FrontFacing) normal=-normal;')
       .replace('#include <emissivemap_fragment>', `{ float rim=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
-        totalEmissiveRadiance+=rim*(vec3(.035,.05,.06)+vT*.08);
-        float em=vM.z*6.375*.36; vec3 ec=vB.rgb*vB.rgb; ec*=ec*1.4+.12; { float nv=abs(dot(normal,normalize(vViewPosition))); em*=.35+1.05*nv*nv; } if(vS.z>1.5&&vS.z<2.5) em=0.; totalEmissiveRadiance+=ec*em*(.85+.15*sin(uCas*3.+vO.y*2.)); ${r == 'mloci' ? 'totalEmissiveRadiance+=vec3(.06,.9,.68)*gZl*.5*(.6+.4*sin(uCas*2.+vO.x*1.7+vO.z));' : ''}
+        totalEmissiveRadiance+=rim*(vec3(.075,.105,.14)+vT*.105);
+        float em=vM.z*6.375*.31; vec3 ec=vB.rgb*vB.rgb; ec*=ec*1.4+.12; { float nv=abs(dot(normal,normalize(vViewPosition))); em*=.35+1.05*nv*nv; } if(vS.z>1.5&&vS.z<2.5) em=0.; totalEmissiveRadiance+=ec*em*(.85+.15*sin(uCas*3.+vO.y*2.)); ${r == 'mloci' ? 'totalEmissiveRadiance+=vec3(.06,.9,.68)*gZl*.17*(.6+.4*sin(uCas*2.+vO.x*1.7+vO.z));' : ''}
         if(vS.x<900.){ float y=vS.x-vWY; totalEmissiveRadiance+=${r == 'lide' ? 'vec3(1.,.55,.15)' : r == 'mloci' ? 'vec3(.1,1.,.75)' : 'vec3(.65,.3,1.)'}*smoothstep(.35,0.,y)*3.; }
         if(vS.z>2.5){ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.8,1.),.65); totalEmissiveRadiance+=vec3(.12,.25,.5); roughnessFactor=.12; }
         if(vS.w>.01) { vec3 g=vS.w>1.5?vec3(1.,.12,.06):vec3(.15,.9,.5); diffuseColor.rgb=g*.3; totalEmissiveRadiance+=g*.55; } }`)
@@ -45,7 +60,7 @@ export function materialRasy(r, tex) {
   }; m.customProgramCacheKey = () => 'rasa' + r; return m;
 }
 function sestavModel(typ, L, fn) {
-  const dily = [], mod = { dily, nohy: null, k: 1 }, m = (an, o = {}) => { const d = new Dil(L, { an, ...o }); dily.push(d); return d; }; m.nohy = (L, o) => { mod.nohy = { L, ...o }; }; m.meritko = k => { mod.k = k; }; fn(m);
+  const dily = [], mod = { dily, nohy: null, k: 1 }, m = (an, o = {}) => { const d = new Dil(L, { an, ...o }); dily.push(d); return d; }; m.nohy = (L, o) => { mod.nohy = { L, ...o }; }; m.meritko = k => { mod.k = k; }; fn(m); remaster(typ,dily);
   // One scale for body, attached weapons, IK and the rendered health-bar anchor.
   // Leave the simulation radii and buildings unchanged.
   if (D[typ] && !D[typ].bud) mod.k *= .93;
@@ -56,7 +71,7 @@ const A = new V3(), B = new V3(), Cc = new V3(), X = new V3(), Y = new V3(), Z =
 export class Vojsko {
   constructor(scena, tex, o = {}) { this.scena = scena; this.mat = {}; this.tex = tex; this.mod = new Map(); this.st = new Map(); this.stin = o.stin !== false; this.g = new THREE.Group(); scena.add(this.g); this.cas = 0; this.dt = 0; }
   model(typ) {
-    let m = this.mod.get(typ); if (m) return m; const r = D[typ].r, bud = D[typ].bud; m = sestavModel(typ, LATKY[r], (bud ? MB : MJ)[typ]); this.mat[r] ||= materialRasy(r, this.tex); m.dily = m.dily.filter(d => d.geo); for (const d of m.dily) this.sit(d, bud ? 8 : 16, this.mat[r]); this.mod.set(typ, m); return m;
+    let m = this.mod.get(typ); if (m) return m; const r = D[typ].r, bud = D[typ].bud; m = sestavModel(typ, LATKY[r], (bud ? MB : MJ)[typ]); const key = r+(bud?'_base':'_arm'); this.mat[key] ||= materialRasy(r, this.tex,bud); m.dily = m.dily.filter(d => d.geo); for (const d of m.dily) this.sit(d, bud ? 8 : 16, this.mat[key]); this.mod.set(typ, m); return m;
   }
   sit(d, kap, mat) { const st = d.mesh, i = new THREE.InstancedMesh(d.geo, mat, kap); if (d.geo2) d.geo2.dispose(); const g = d.geo.clone(); d.geo2 = g; i.geometry = g; d.iT = new THREE.InstancedBufferAttribute(new Float32Array(kap * 3), 3); d.iS = new THREE.InstancedBufferAttribute(new Float32Array(kap * 4), 4); g.setAttribute('iT', d.iT); g.setAttribute('iS', d.iS); i.castShadow = this.stin; i.receiveShadow = true; i.frustumCulled = false; if (st) { i.instanceMatrix.array.set(st.instanceMatrix.array); d.iT.array.set(d.sT); d.iS.array.set(d.sS); this.g.remove(st); st.dispose(); } d.sT = d.iT.array; d.sS = d.iS.array; d.mesh = i; d.kap = kap; d.n = 0; i.count = 0; this.g.add(i); return i; }
   zacni(cas, dt) { this.cas = cas; this.dt = dt; for (const m of this.mod.values()) for (const d of m.dily) d.n = 0; }

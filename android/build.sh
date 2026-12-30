@@ -25,7 +25,7 @@ jar cf classes.jar -C classes .
 "$BT/d8" --min-api 26 --lib "$ANDROID_JAR" --output module/dex classes.jar
 cp -R ../../{index.html,styl.css,js,vendor,assets,ZDROJE.md} ../mobile.{js,css} module/assets/
 sed -i 's/width=device-width,initial-scale=1/width=1024,user-scalable=no/;s|</head>|<link rel="stylesheet" href="mobile.css"></head>|;s|</body>|<script type="module" src="mobile.js"></script></body>|' module/assets/index.html
-sed -i "s/kval: .*filmy: true/kval: 'nizka', filmy: true/" module/assets/js/hlavni.js
+sed -i "s/kval: .*filmy: true/kval: 'stredni', filmy: true/" module/assets/js/hlavni.js
 (cd module && zip -qr ../base.zip .)
 java -jar "$BUNDLETOOL" build-bundle --modules=base.zip --output="$name.aab"
 java -jar "$BUNDLETOOL" validate --bundle="$name.aab"

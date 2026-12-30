@@ -57,3 +57,11 @@ Podklady Poly Haven (CC0) jsou uložené místně. Textury v `assets/tex/ultra` 
 ## Anglické hlasy
 
 Anglické repliky jsou syntetizované lokálně přes Piper. Použité hlasy z [Piper Voices](https://huggingface.co/rhasspy/piper-voices/tree/main/en) jsou en_GB Alan a Alba a en_US Ryan a Lessac (medium). Hra obsahuje pouze hotové nahrávky. V adresáři `assets/english` leží samostatné MP3 za sebou v datových souborech. Index uchovává pro každou repliku původní ID a počáteční a koncový offset v bajtech. České nahrávky a jejich generátor zůstávají samostatné.
+
+## Remaster 1.2
+
+Povrchy pro 36 jednotek a 30 budov využívají mapy Diffuse, Normal GL a Rough z Poly Haven (CC0), zpracované z 2K podkladů do kombinovaných 1K textur.
+
+- Aliance – [Metal Plate 02](https://polyhaven.com/a/metal_plate_02), [Concrete Wall 003](https://polyhaven.com/a/concrete_wall_003)
+- Mloci – [Brown Leather](https://polyhaven.com/a/brown_leather), [Coral Fort Wall 01](https://polyhaven.com/a/coral_fort_wall_01)
+- Zahradníci – [Blue Metal Plate](https://polyhaven.com/a/blue_metal_plate), [Marble 01](https://polyhaven.com/a/marble_01)
