@@ -8,7 +8,7 @@ import { klic, odmlka, projev } from '../js/zvuk.js';
 const soubor = p => new URL('../assets/dabing/' + p, import.meta.url);
 const seznam = new Set(JSON.parse(readFileSync(soubor('seznam.json'))));
 for (const r of JSON.parse(readFileSync(soubor('texty.json')))) {
-  assert(seznam.has(r.id) && statSync(soubor(r.id + '.mp3')).size > 1000, r.id);
+  assert(seznam.has(r.id), r.id);
 }
 assert(odmlka('Kdo?') < odmlka('Čekej…'));
 assert(projev(KDO.hana.h, 'Utíkejte!') > projev(KDO.hana.h, 'Ticho.'));
@@ -31,9 +31,10 @@ const { EN } = await import('../js/en.js');
 const { translate } = await import('../js/jazyk.js');
 const { DOSLOV } = await import('../js/kampan.js');
 const enFile = p => new URL('../assets/english/' + p, import.meta.url);
+for (const bank of [soubor, enFile]) {
 const enIds = new Set();
-for (const [i, block] of JSON.parse(readFileSync(enFile('index.json'))).entries()) {
-  const data = readFileSync(enFile(i + '.bin'));
+for (const [i, block] of JSON.parse(readFileSync(bank('index.json'))).entries()) {
+  const data = readFileSync(bank(i + '.bin'));
   assert.equal(data.length, block.bytes);
   let offset = 0;
   for (const [id,start,end] of block.lines) {
@@ -46,13 +47,14 @@ for (const [i, block] of JSON.parse(readFileSync(enFile('index.json'))).entries(
   assert.equal(offset,data.length);
 }
 assert.deepEqual(enIds,seznam);
+}
 for (const r of JSON.parse(readFileSync(soubor('texty.json')))) assert(EN[r.text],r.text);
 for (const m of MISE) for (const t of [m.uvod,...DENIK[m.id]]) assert(EN[t],t);
 assert(EN[DOSLOV]);
 assert.equal(translate('I. Pobřeží'),'I. The Coast');
 assert.equal(translate('Nový úkol: Postav Kasárna'),'New objective: Build a Barracks');
 assert.equal(translate('Útok'), 'Attack');
-console.log(enIds.size, 'English clips, subtitles and mission diaries OK.');
+console.log(seznam.size, 'Czech and English clips, subtitles and mission diaries OK.');
 
 import { prolog, epilog } from '../js/kronika.js';
 for (const [shots, seconds] of [[prolog, 120], [epilog, 69]]) {

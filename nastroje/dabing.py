@@ -36,6 +36,8 @@ async def namluv(r, brana, stav):
 
 
 async def main():
+    import subprocess
+    subprocess.run([sys.executable, "nastroje/banka.py", "unpack"], check=True)
     znam = {r["id"] for r in TEXTY}
     for f in D.glob("*.mp3"):
         if f.stem not in znam:
@@ -48,6 +50,8 @@ async def main():
         if stav["nejde"]:
             print(f"Nepovedlo se: {stav['nejde']} ({stav['chyba']}). Spusť skript znovu, doplní jen chybějící.")
     n = zapis_seznam()
+    if n == len(TEXTY):
+        subprocess.run([sys.executable, "nastroje/banka.py", "pack"], check=True)
     print(f"Namluveno {n} z {len(TEXTY)} replik.")
     return 0 if n == len(TEXTY) else 1
 

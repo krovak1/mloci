@@ -7,3 +7,4 @@ android/build/
 *.p12
 *.jks
 *.pass
+/assets/dabing/*.mp3
