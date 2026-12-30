@@ -53,3 +53,12 @@ assert.equal(translate('I. Pobřeží'),'I. The Coast');
 assert.equal(translate('Nový úkol: Postav Kasárna'),'New objective: Build a Barracks');
 assert.equal(translate('Útok'), 'Attack');
 console.log(enIds.size, 'English clips, subtitles and mission diaries OK.');
+
+import { prolog, epilog } from '../js/kronika.js';
+for (const [shots, seconds] of [[prolog, 120], [epilog, 69]]) {
+  assert.equal(shots.reduce((sum, shot) => sum + shot[0], 0), seconds);
+  for (const [duration, target, distance, effect, cs, en, text, line] of shots) {
+    assert(duration > 0 && distance > 0 && effect && cs && en && text && line);
+    assert(['ostrov','stanice','mlok','pobrezi','hana','oddil','spojenci'].includes(target));
+  }
+}

@@ -55,7 +55,12 @@ export const Hra = {
         break;
       case 'cil': if (u.nove) { this.hlaska('Nový úkol: ' + u.text); Zvuk.hraj('otevri'); } else { this.hlaska((u.st == 1 ? 'Splněno: ' : 'Nesplněno: ') + u.text, u.st == 2); Zvuk.hraj(u.st == 1 ? 'potvrd' : 'chyba'); } break; case 'znacka': this.znacky = this.znacky.filter(z => Math.hypot(z.x - u.x, z.z - u.z) > 3); this.znacky.push({ x: u.x, z: u.z, barva: u.barva, t: s.tik }); if (this.znacky.length > 6) this.znacky.shift(); this.hud?.ping.push({ x: u.x, z: u.z, t: performance.now() / 1000, T: 6, c: '#ffd84a' }); break; case 'kamera': this.S.K.x = u.x; this.S.K.z = u.z; break; case 'hrozba': this.hud?.ping.push({ x: u.x, z: u.z, t: performance.now() / 1000, T: 5, c: '#ff5a3c' }); break;
       case 'konec': this.konec(u); break; } },
-  konec(u) { if (this.konecU) return; this.konecU = true; const s = this.W.s, ok = u.tym == s.hr[this.ja].tym, m = s.mise; if (m && ok) { const K = Uloz.cti('kampan', { hot: {} }); K.hot[m.id] = Math.max(K.hot[m.id] ?? 0, m.obt); Uloz.pis('kampan', K); } Zvuk.stab(s.hr[this.ja].rasa, ok ? STAB.vyhra : STAB.prohra); this.film?.konec(true); this.S.vse = 1; setTimeout(() => { if (this.W.s === s) { this.pauza = !this.o.lan; Menu.vysledek(this, ok, u.proc); } }, 2600); },
+  konec(u) { if (this.konecU) return; this.konecU = true; const s = this.W.s, ok = u.tym == s.hr[this.ja].tym, m = s.mise; if (m && ok) { const K = Uloz.cti('kampan', { hot: {} }); K.hot[m.id] = Math.max(K.hot[m.id] ?? 0, m.obt); Uloz.pis('kampan', K); } Zvuk.stab(s.hr[this.ja].rasa, ok ? STAB.vyhra : STAB.prohra); this.film?.konec(true); this.S.vse = 1; setTimeout(() => { if (this.bezi && this.W.s === s) {
+      this.pauza = !this.o.lan;
+      const vysledek = () => Menu.vysledek(this, ok, u.proc);
+      if (N.filmy && ok && m?.id === 'm18' && !this.o.lan) strih(this, [], false, vysledek);
+      else vysledek();
+    } }, 2600); },
   hlaska(t, zle) { const el = $('#hlasky'); if (el.lastChild?.textContent == t) el.lastChild.remove(); const p = document.createElement('p'); p.textContent = t; if (zle) p.className = 'zle'; el.append(p); while (el.children.length > 3) el.firstChild.remove(); setTimeout(() => p.remove(), 3200); },
   rekni(typ, k, sance = 1) { if (Math.random() > sance) return; const d = D[typ], L = HLASKY[d.r]?.[d.role]?.[k]; if (L) Zvuk.hlaska(d.r, d.role, L[Math.random() * L.length | 0]); },
   // ---------- výběr

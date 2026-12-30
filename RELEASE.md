@@ -1,10 +1,10 @@
-## Mloci 1.2.1 – myš a klávesnice na Androidu
+## Mloci 1.3.0 – Tři údery
 
-Na telefonu nebo tabletu můžeš za hry střídat myš, fyzickou klávesnici a dotyk. Dotykový panel se při práci s myší schová. Klepnutím na displej se znovu zobrazí.
+Když se v pondělí v šest ráno ozvala stanice na Tana Mase, nikdo si nezapsal teplotu vody. Z přijímače se ozvalo jen klepání.
 
-- Levým tlačítkem vybereš jednotky, pravým vydáš povel. Na touchpadu můžeš použít Alt a levé tlačítko.
-- Kameru posuneš pomocí WASD, kurzorem u okraje nebo tažením kolečka. Kolečkem přiblížíš mapu, při tažení s Altem ji otočíš.
-- Ctrl a číslo uloží skupinu, samotné číslo ji vybere. F2 vybere armádu, F3 hrdinu a F9 rychle uloží hru.
-- Na dotykové obrazovce klepni na **Výběr** a prstem nakresli rámeček kolem jednotek.
+- Dvouminutový prolog před první misí přibližuje první válku, návrat Mloků a úkol kapitánky Povondrové.
+- Po vítězství v poslední misi se vrátíš na ostrov v novém epilogu.
+- Kamera zabírá skutečné bojiště. Obě scény mají české i anglické mezititulky, zvukové efekty a podporují omezení pohybu. Mezerníkem pokračuješ, klávesou Esc scénu přeskočíš. Na dotykové obrazovce použij tlačítka.
+- Windows má instalátor a přenosnou verzi. Pro Linux jsou připravené balíčky DEB i RPM. Android APK zachovává podpis předchozího vydání.
 
-Android APK má stejný podpis jako 1.2.0. Nemusíš odinstalovat předchozí APK. Vydání zahrnuje i balíčky RPM pro Fedoru, DEB pro Ubuntu a Debian a obě varianty EXE pro Windows. Na počítači zůstává stejné ovládání jako ve verzi 1.2.0.
+[Web hry](https://krovak1.github.io/mloci/) · [Hrát v prohlížeči](https://krovak1.github.io/mloci/hrat/) · [Hra po síti](https://krovak1.github.io/mloci/pruvodce.html#lan)

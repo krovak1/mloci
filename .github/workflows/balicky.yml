@@ -80,16 +80,16 @@ jobs:
           fi
           # Restore the locally signed APK from its release payload and the unchanged
           # assets in this checkout. No keystore or signing credentials on the runner.
-          if [[ "$tag" == v1.2.1 ]]; then
-            for blob in 69b64e59b46a35c7640b154c4a7f3f38485eec2c 5895680bc15dcc86123f7fe202da03fca9968d08 e4824b0eb5a0173edbf6ec0deffec42cfc5ce577 42636172ea88e95028e96df7519ecc634865d263; do
+          if [[ "$tag" == v1.3.0 ]]; then
+            for blob in 9109e714a7c73360f9284d8186e417901606c8e5 88b2a6a34631537d6184979404f9d48799d74c66 869a387fc40210ac066c86a1457d4280be234eab 32bd97552378631e45d8d2bcb4b06dd05b947096 d0dde4a910128ec6e7349b3635b43cca58490e7f; do
               gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/git/blobs/$blob" > "$RUNNER_TEMP/$blob"
               cat "$RUNNER_TEMP/$blob" >> "$RUNNER_TEMP/mloci.gz"
             done
-            gzip -dc "$RUNNER_TEMP/mloci.gz" > Mloci-1.2.1.apk
+            gzip -dc "$RUNNER_TEMP/mloci.gz" > Mloci-1.3.0.apk
             python3 - <<'PY'
           import struct, zipfile
           from pathlib import Path
-          apk = Path("Mloci-1.2.1.apk")
+          apk = Path("Mloci-1.3.0.apk")
           with zipfile.ZipFile(apk) as archive, apk.open("r+b") as output:
               for item in archive.infolist():
                   if item.compress_type or not item.filename.startswith("assets/"):
@@ -103,8 +103,8 @@ jobs:
                   assert src.stat().st_size == item.file_size
                   output.write(src.read_bytes())
           PY
-            echo '4e33968a30ae7a755ffd56feeadd3652b7f43a8688f554720c574ce56a8745f8  Mloci-1.2.1.apk' | sha256sum -c -
-            files+=(Mloci-1.2.1.apk)
+            echo 'b9e2448df35e535dc40e6f5e5cc90bc613d0f3cd7907a7bc52402e8ac61a6786  Mloci-1.3.0.apk' | sha256sum -c -
+            files+=(Mloci-1.3.0.apk)
           fi
           gh release create "$tag" --target "$GITHUB_SHA" --title "Mloci ${tag#v}" --notes-file RELEASE.md "${files[@]}"
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }

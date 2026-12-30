@@ -1,3 +1,5 @@
+import { english } from './jazyk.js';
+import { prolog, epilog } from './kronika.js';
 import { MISE, KDO } from './kampan.js';
 import { MISTA } from './mista.js';
 import { Zvuk, odmlka } from './zvuk.js';
@@ -24,7 +26,7 @@ export const DENIK = {
   m18: ['Staniční deník', '03.17. Dnes jsem zaklepal já. Sedím na podlaze, vařím kávu a čekám. Mám čas.']
 };
 
-export function strih(h, repliky, uvod) {
+export function strih(h, repliky, uvod, poEpilogu = null) {
   const W = h.W, m = MISE.find(q => q.id === W.s.mise.id), K = h.S.K;
   const puvodni = { ...K }, klid = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = document.createElement('section');
@@ -40,22 +42,64 @@ export function strih(h, repliky, uvod) {
   const radky = uvod ? [[null, DENIK[m.id][1]], ...repliky] : repliky;
   const vlastni = W.mise.L(0), hrdina = W.mise.hrd() || vlastni[0] || K;
   const zakladna = W.mise.L(0, 'hq')[0] || vlastni.at(-1) || hrdina;
-  let i = -1, timer, zacatek;
+  const kniha = poEpilogu ? epilog : uvod && m.id === 'm1' ? prolog : [];
+  const vse = h.S.vse, M = W.mise;
+  const body = kniha.length ? {
+    ostrov: { x: W.s.mapa.m / 2, z: W.s.mapa.m / 2 },
+    stanice: M.b(0), mlok: M.L(1)[0], pobrezi: M.e(1),
+    hana: hrdina, oddil: vlastni[1], spojenci: M.L(2)[0]
+  } : {};
+  const hlavicka = el.querySelector('small'), titul = el.querySelector('strong');
+  const cas = hlavicka.textContent, nazev = titul.textContent;
+  let i = -1 - kniha.length, timer, zacatek, zaber, ozveny = [];
+  function ztis() {
+    clearTimeout(timer);
+    ozveny.forEach(clearTimeout);
+    ozveny = [];
+  }
   function konec(rusim = false) {
     if (h.film !== film) return;
     h.film = null;
-    clearTimeout(timer);
+    ztis();
+    h.S.vse = vse;
     Zvuk.ticho();
     Object.assign(K, puvodni);
     el.remove();
     document.body.classList.remove('promitani');
     h.posl = performance.now();
+    if (!rusim && poEpilogu) return poEpilogu();
     if (!rusim && film.fronta.length) h.hud.rec(film.fronta);
   }
   function dalsi() {
     if (h.film !== film) return;
-    clearTimeout(timer);
-    if (++i === radky.length) return konec();
+    ztis();
+    i++;
+    if (i < 0) {
+      const n = kniha.length + i;
+      zaber = kniha[n];
+      const [sec, , , efekt, cs, en, veta, line] = zaber;
+      h.S.vse = 1;
+      zacatek = performance.now();
+      hlavicka.textContent = poEpilogu ? (english ? 'Epilogue' : 'Epilog') : (english ? 'Prologue' : 'Prolog');
+      titul.textContent = english ? en : cs;
+      el.querySelector('b').textContent = '';
+      el.querySelector('p').textContent = english ? line : veta;
+      el.querySelector('span').textContent = (n + 1) + ' / ' + kniha.length;
+      if (!klid) el.animate([{backgroundColor:'#02090d'}, {backgroundColor:'transparent'}], 850);
+      Zvuk.hraj(efekt, null, null, .42);
+      if ((poEpilogu && n === 2) || (!poEpilogu && n === 5)) {
+        ozveny = [1800,2150,3800].map(t => setTimeout(() => Zvuk.hraj('kov',null,null,.52),t));
+      }
+      timer = setTimeout(dalsi, sec * 1000);
+      return;
+    }
+    if (poEpilogu || i === radky.length) return konec();
+    if (zaber) {
+      zaber = null;
+      h.S.vse = vse;
+      hlavicka.textContent = cas;
+      titul.textContent = nazev;
+    }
     const [kdo, veta] = radky[i], osoba = KDO[kdo], index = i;
     el.querySelector('b').textContent = osoba?.n || DENIK[m.id][0];
     el.querySelector('p').textContent = veta;
@@ -72,6 +116,17 @@ export function strih(h, repliky, uvod) {
   const film = h.film = {
     dalsi, konec, fronta: [],
     snimek(dt) {
+      if (zaber) {
+        const [sec, cil, dist] = zaber;
+        const p = body[cil] || zakladna;
+        const f = klid ? .5 : Math.min(1, (performance.now() - zacatek) / (1000 * sec));
+        const t = f * f * (3 - 2 * f);
+        const u = Math.atan2(p.x - body.ostrov.x, p.z - body.ostrov.z) + i * .72 + (t - .5) * .85;
+        const d = dist * (i % 2 ? .82 + t * .32 : 1.16 - t * .32);
+        Object.assign(K, { x:p.x, cx:p.x, z:p.z, cz:p.z, u, cu:u, d, cd:d, cy:Math.max(0,h.S.kr.sim(p.x,p.z)) });
+        h.S.kresliVse(dt, 1, {});
+        return;
+      }
       const t = klid ? .5 : 1 - Math.exp(-(performance.now() - zacatek) / 8500);
       const detail = (i + Number(!uvod)) % 2, bod = detail ? hrdina : zakladna;
       const d = detail ? 19 - 6 * t : 43 - 14 * t;

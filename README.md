@@ -2,6 +2,10 @@
 
 Realtimová strategie na motivy Čapkovy Války s mloky. Rok 2036, sto let po první válce, se moře znovu hýbe.
 
+[Hrát v prohlížeči](https://krovak1.github.io/mloci/hrat/) · [Průvodce a LAN](https://krovak1.github.io/mloci/pruvodce.html) · [Atlas](https://krovak1.github.io/mloci/atlas.html)
+
+Kampaň otevírá ve verzi 1.3.0 dvouminutový prolog. Epilog následuje po vítězství na Tana Mase v poslední misi. Scény lze přeskočit klávesou Esc nebo tlačítkem na obrazovce.
+
 - **Kampaň:** 18 misí ve třech dějstvích, postupně za všechny tři národy, tři obtížnosti.
 - **Bitva proti počítači:** 21 míst ze skutečného světa, mapa se pokaždé vygeneruje jinak. Čtyři velikosti, čtyři obtížnosti.
 - **Hra po síti:** hostitel založí hru, ostatní ji uvidí v seznamu nebo zadají jeho adresu.
