@@ -1,5 +1,7 @@
-## Mloci 1.5.1 – Původní hlasy postav
+## Mloci 1.6.0 – Živé portréty tří národů
 
-Generál Rybář a kapitánka Hana Povondrová mají zpět původní repliky. Nové české vyprávění zůstává jen v úvodu a závěru kampaně. Všech 396 českých herních replik je shodných s verzí 1.4.2.
+- Každá z 36 jednotek má v HUDu vlastní portrét. U vozidel Aliance uvidíš členy posádky.
+- Lidé mrkají, dýchají a reagují na rozkazy. Mlokům se pohybují žábry a čelisti. Zahradníkům se rozevírají pláty a rozsvěcí optika.
+- Pohyb úst a světel reaguje na hlasitost replik. Dabing, vypravěč i minutové upozornění na sklady zůstávají z verze 1.5.1.
 
-Modely, animované portréty a minutový interval upozornění na sklady zůstávají beze změny. Pro hru po LAN použijte na všech zařízeních stejnou verzi.
+Pro LAN aktualizujte všechny hráče na stejnou verzi. Android instalujte přes přiložené APK.

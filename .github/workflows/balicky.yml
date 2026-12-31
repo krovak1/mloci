@@ -80,16 +80,16 @@ jobs:
           fi
           # Restore the locally signed APK from its release payload and the unchanged
           # assets in this checkout. No keystore or signing credentials on the runner.
-          if [[ "$tag" == v1.5.1 ]]; then
-            for blob in 6c8cf160d29a049eb6bdd79492dbe8256e3d7377 80224f1999fcbb5dadbfb76dda8ef40316fc5b0d 1586a826efae0c50503782aaf652c874e22d586e 2761d4b56680e7dd4ca37f3f6fdc0370161590d9 50a8820620e13a1101c620efe5e8abb96ed84392; do
+          if [[ "$tag" == v1.6.0 ]]; then
+            for blob in eae65baaabcf586e1e7a92a6923227740682cad2 1570b5de4e6625fb72959f25caa1facc36d40a88 b046d5d1f0b4cf3fd76ce942ef8554229990bbe7 0a296533086d037197e90bae0ec3f3c487715de5 4022173fc3a166c82468eb62a51b48bbee468dd3; do
               gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/git/blobs/$blob" > "$RUNNER_TEMP/$blob"
               cat "$RUNNER_TEMP/$blob" >> "$RUNNER_TEMP/mloci.gz"
             done
-            gzip -dc "$RUNNER_TEMP/mloci.gz" > Mloci-1.5.1.apk
+            gzip -dc "$RUNNER_TEMP/mloci.gz" > Mloci-1.6.0.apk
             python3 - <<'PY'
           import struct, zipfile
           from pathlib import Path
-          apk = Path("Mloci-1.5.1.apk")
+          apk = Path("Mloci-1.6.0.apk")
           with zipfile.ZipFile(apk) as archive, apk.open("r+b") as output:
               for item in archive.infolist():
                   if item.filename == "assets/js/hlasy.js" or item.compress_type or not item.filename.startswith("assets/"):
@@ -103,8 +103,8 @@ jobs:
                   assert src.stat().st_size == item.file_size
                   output.write(src.read_bytes())
           PY
-            echo '4ea2db9eb4ee30b8e536f781dd1a3235f6166849d39a3cd688d395655a291f61  Mloci-1.5.1.apk' | sha256sum -c -
-            files+=(Mloci-1.5.1.apk)
+            echo '1cbe98488302da9ed3923425584da80d3b7a8034f56595ddc77d7fcce9374f42  Mloci-1.6.0.apk' | sha256sum -c -
+            files+=(Mloci-1.6.0.apk)
           fi
           gh release create "$tag" --target "$GITHUB_SHA" --title "Mloci ${tag#v}" --notes-file RELEASE.md "${files[@]}"
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
