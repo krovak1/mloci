@@ -80,17 +80,16 @@ jobs:
           fi
           # Restore the locally signed APK from its release payload and the unchanged
           # assets in this checkout. No keystore or signing credentials on the runner.
-          if [[ "$tag" == v1.4.2 ]]; then
-            for blob in e2314a1b920e8e786d8b08e4dc1a62ae57ea1b11 8828a5d4e2063ab67dabd14e4483c3a496ffd4e4 7b4cc3c0a77556df3207f07c9867ae1d3252c040 d7502b7504a275e896f45ea7e12fdf434cc9e91f 50fde7ae2c6df6ee4ca33876cf2cf056395d1902; do
+          if [[ "$tag" == v1.5.0 ]]; then
+            for blob in 4873c6c881d98c799b58b9e43b97782869ed1b4b cfbcdf74399450cab278e84300ed30c5a813a397 84a13ca7d15be59ab5574cde55850a264dcb0159 caf25832f5a5a0546e343aa0c331161b4c2551fa e10e6cada1c96612b05e401ac853234ac89ae94d deedbb9edbe8d342bfc020b221be159e51b6c269 aac699467d914eba7809692adaf9ee1b247f690e 55565966bb9fef4bf000c9b9685560e187d5cf8c 7b0dc6a5ec4a537380bb8859d67b65b2f93dc999 8bcd82329d47bd5351cd4d776928751fca7d87b0 17895f624cea77e9fc201d6e6e7d52154f3a612a 457d0d911f9fa6388ea558486878e49c6a30da8f 059c52f3d7ef776effb9f7fa72c196eda15cd762; do
               gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/git/blobs/$blob" > "$RUNNER_TEMP/$blob"
               cat "$RUNNER_TEMP/$blob" >> "$RUNNER_TEMP/mloci.gz"
             done
-            python3 nastroje/banka.py unpack
-            gzip -dc "$RUNNER_TEMP/mloci.gz" > Mloci-1.4.2.apk
+            gzip -dc "$RUNNER_TEMP/mloci.gz" > Mloci-1.5.0.apk
             python3 - <<'PY'
           import struct, zipfile
           from pathlib import Path
-          apk = Path("Mloci-1.4.2.apk")
+          apk = Path("Mloci-1.5.0.apk")
           with zipfile.ZipFile(apk) as archive, apk.open("r+b") as output:
               for item in archive.infolist():
                   if item.filename == "assets/js/hlasy.js" or item.compress_type or not item.filename.startswith("assets/"):
@@ -104,8 +103,8 @@ jobs:
                   assert src.stat().st_size == item.file_size
                   output.write(src.read_bytes())
           PY
-            echo '3411891bc3eae87b02ec9fcd0f4224f1ce64c9703dfcbd1208e30784fffac356  Mloci-1.4.2.apk' | sha256sum -c -
-            files+=(Mloci-1.4.2.apk)
+            echo 'e1dd7251c4b722103dcee8faa28ebe432f2f55b3388c1be1a5de8a714ca526f9  Mloci-1.5.0.apk' | sha256sum -c -
+            files+=(Mloci-1.5.0.apk)
           fi
           gh release create "$tag" --target "$GITHUB_SHA" --title "Mloci ${tag#v}" --notes-file RELEASE.md "${files[@]}"
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
