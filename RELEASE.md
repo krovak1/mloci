@@ -1,8 +1,5 @@
-## Mloci 1.5.0 – Tváře Aliance
+## Mloci 1.5.1 – Původní hlasy postav
 
-- Hana Povondrová dostala nový model s exoskeletem. Střelec, raketník, ženista i medik mají nové proporce a přirozenější držení výzbroje.
-- V panelu vybrané jednotky se pohybuje její portrét. Podporováno je všech 36 typů jednotek.
-- Český prolog a epilog mají nového vypravěče. Václav a Judita namluvili také po jedné replice generála Rybáře a Hany. Tempo nahrávek je 95 % se zachovanou výškou hlasu. Ostatní dabing i efekty nelidských ras zůstaly zachované.
-- Upozornění na potřebu nových skladů zazní nejvýš jednou za minutu.
+Generál Rybář a kapitánka Hana Povondrová mají zpět původní repliky. Nové české vyprávění zůstává jen v úvodu a závěru kampaně. Všech 396 českých herních replik je shodných s verzí 1.4.2.
 
-Pro hru po LAN aktualizujte všechny hráče na stejnou verzi. Android se instaluje přímo z APK.
+Modely, animované portréty a minutový interval upozornění na sklady zůstávají beze změny. Pro hru po LAN použijte na všech zařízeních stejnou verzi.
