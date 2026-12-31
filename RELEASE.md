@@ -1,7 +1,7 @@
-## Mloci 1.6.0 – Živé portréty tří národů
+## Mloci 1.6.1 – Hlasy z deníků
 
-- Každá z 36 jednotek má v HUDu vlastní portrét. U vozidel Aliance uvidíš členy posádky.
-- Lidé mrkají, dýchají a reagují na rozkazy. Mlokům se pohybují žábry a čelisti. Zahradníkům se rozevírají pláty a rozsvěcí optika.
-- Pohyb úst a světel reaguje na hlasitost replik. Dabing, vypravěč i minutové upozornění na sklady zůstávají z verze 1.5.1.
+- Všech 18 misí má nově namluvený úvodní deník v češtině i angličtině. Deníky čtou Jiří a Alan.
+- Při výpadku připojení hra načtení nahrávky zopakuje. Kamera počká na dokončení řeči i při pomalejším načítání.
+- Vyprávění prologu a epilogu, hlasy postav i animované portréty zůstávají beze změny.
 
 Pro LAN aktualizujte všechny hráče na stejnou verzi. Android instalujte přes přiložené APK.

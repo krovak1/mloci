@@ -72,3 +72,13 @@ for(const language of ['cs','en']){
   }
 }
 console.log('32 narration files OK');
+
+for(const language of ['cs','en']){
+  for(const {id} of MISE){
+    const clip=new URL('../assets/kronika/'+language+id+'.mp3',import.meta.url);
+    assert(statSync(clip).size>10000,clip.href);
+    assert.equal(readFileSync(clip).subarray(0,3).toString(),'ID3');
+  }
+}
+for(const text of [...MISE.map(m=>m.uvod),DOSLOV]) assert(seznam.has(klic(KDO.vyp.h,text)),text);
+console.log('36 diary recordings, all campaign briefings and final speech OK.');
