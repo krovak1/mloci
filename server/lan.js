@@ -31,7 +31,15 @@ class Lan {
       case 'zaloz': if (L && this.K.some(q => q.host && q !== k)) return k.posli({ t: 'chyba', text: 'Na tomhle počítači už jedna hra čeká' }); k.host = true; k.jm = String(z.jm || 'Hostitel').slice(0, 24); this.lobby = { ...z.lobby, bezi: false }; k.slot = 0; this.lobby.sloty[0] = { ...this.lobby.sloty[0], typ: 'hrac', jm: k.jm }; clearInterval(this.oh); this.oh = setInterval(() => this.ohlas(), 1500); this.ohlas(); this.rozesli(); break;
       case 'pridej': { if (!L) return k.posli({ t: 'chyba', text: 'Hra už neexistuje' }); if (L.bezi) return k.posli({ t: 'chyba', text: 'Hra už běží' }); if (z.verze !== L.verze) return k.posli({ t: 'chyba', text: `Jiná verze hry (hostitel ${L.verze}, ty ${z.verze})` }); const i = L.sloty.findIndex(s => s.typ === 'volno'); if (i < 0) return k.posli({ t: 'chyba', text: 'Hra je plná' }); k.slot = i; k.jm = String(z.jm || 'Hráč').slice(0, 24); L.sloty[i] = { ...L.sloty[i], typ: 'hrac', jm: k.jm, hotov: false }; this.rozesli(); break; }
       case 'slot': { if (!L || L.bezi) return; const i = k.host ? z.i : k.slot, s = L.sloty[i]; if (!s) return; for (const p of ['rasa', 'barva', 'tym', 'hotov']) if (z.s[p] !== undefined && (k.host || i === k.slot)) s[p] = z.s[p]; if (k.host && i > 0 && z.s.typ && ['volno', 'ai', 'zavreno'].includes(z.s.typ)) { const q = this.K.find(q => q.slot === i); if (q) { q.posli({ t: 'chyba', text: 'Hostitel tě odpojil' }); q.slot = null; q.s.end(); } s.typ = z.s.typ; s.ob = z.s.ob ?? s.ob ?? 1; } if (k.host && z.s.ob !== undefined) s.ob = z.s.ob; this.rozesli(); break; }
-      case 'nast': if (k.host && L && !L.bezi) { const m = z.lobby; for (const p of ['misto', 'nazevMista', 'vel', 'seed', 'k', 'm']) if (m[p] !== undefined) L[p] = m[p]; if (Array.isArray(m.sloty)) L.sloty = m.sloty; this.rozesli(); } break;
+      case 'nast': if (k.host && L && !L.bezi) { const m=z.lobby;
+        for(const key of ['misto','nazevMista','vel','seed','k','m','mod','sdilet'])
+          if(m[key]!==undefined)L[key]=m[key];
+        if(Array.isArray(m.sloty))L.sloty.forEach((s,j)=>{
+          const a=m.sloty[j];
+          if(!a)return;
+          if(Number.isInteger(a.tym))s.tym=a.tym;
+          if(s.typ!=='hrac' && a.typ==='ai')s.typ='ai';
+        }); this.rozesli(); } break;
       case 'pokec': if (k.slot != null) this.vsem({ t: 'pokec', od: k.jm, slot: k.slot, text: String(z.text).slice(0, 200) }); break;
       case 'start': if (k.host && L && !L.bezi) { L.bezi = true; clearInterval(this.oh); this.vsem({ t: 'start', lobby: L }); this.H = { n: 0, L: [], souc: new Map(), nacteno: new Set() }; } break;
       case 'nacteno': if (this.H) { this.H.nacteno.add(k); this.vsem({ t: 'cekam', jm: this.hraci().filter(q => !this.H.nacteno.has(q)).map(q => q.jm) }); if (this.hraci().every(q => this.H.nacteno.has(q)) && !this.H.cas) this.H.cas = setInterval(() => this.tah(), KROK); } break;

@@ -1,7 +1,8 @@
-## Mloci 1.8.0 – Jeden hlas pro celý příběh
+## Mloci 1.9.0 – Bitvy až 3 na 3
 
-Český prolog, všech 18 zápisů před misemi a epilog teď vypráví stejný mužský hlas. Stejný hlas předčítá také popisy 18 misí a závěrečný text Mír. Všech 53 nahrávek je součástí hry a při hraní nevznikají žádné požadavky na službu syntézy řeči.
+- Deathmatch pro dva až šest hráčů a Team Deathmatch pro dva týmy až po třech. Vítězí poslední hráč nebo tým, kterému zůstaly budovy.
+- Vlastní týmy a volitelný sdílený výhled na bojišti i minimapě. Spojenci začínají vedle sebe.
+- Tlačítko Doplnit počítačem obsadí všechna neobsazená místa včetně otevřených míst v LAN. Obtížnost lze nastavit každému zvlášť.
+- Tři nové mapy v nabídce Mapa – Sibiřská fronta (256 × 256), Africké rozhraní (288 × 288), Poslední kontinent (320 × 320).
 
-Dialogy postav, povely jednotek včetně Žižky, Krahujce a Vítkova, efekty ostatních ras i anglické nahrávky zůstávají beze změny.
-
-Pro LAN aktualizujte všechny hráče na stejnou verzi.
+Pro LAN použijte u všech hráčů stejnou verzi. Na pomalejších zařízeních doporučujeme menší mapy.
