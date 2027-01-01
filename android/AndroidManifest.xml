@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cz.krovak1.mloci"
-    android:versionCode="10602" android:versionName="1.6.1">
+    android:versionCode="10700" android:versionName="1.7.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
     <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
     <application android:label="Mloci" android:icon="@drawable/ikona" android:allowBackup="false"
