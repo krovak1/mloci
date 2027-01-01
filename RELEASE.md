@@ -1,7 +1,7 @@
-## Mloci 1.7.0 – Zásoby na mapě
+## Mloci 1.8.0 – Jeden hlas pro celý příběh
 
-- V nastavení vyberte zásoby pro novou mapu. Výchozí hodnoty jsou 5 000 jednotek krakatitu na krystal a 15 000 jednotek metanu na vrt. V LAN rozhoduje nastavení hostitele. Uložené hry si zachovávají původní zásoby.
-- Kliknutím na krystal, vývěr nebo vrt zobrazíte vytěžené množství, kapacitu a zůstatek. Vytěžený krystal zmizí. Po vyčerpání vrtu zůstává slabý přítok jedné jednotky na odběr.
-- Žižka, Krahujec a Vítkov mají 13 nových českých hlášek s drsnějším hlasem. Ostatní hlasy zůstaly beze změny.
+Český prolog, všech 18 zápisů před misemi a epilog teď vypráví stejný mužský hlas. Stejný hlas předčítá také popisy 18 misí a závěrečný text Mír. Všech 53 nahrávek je součástí hry a při hraní nevznikají žádné požadavky na službu syntézy řeči.
 
-Pro LAN aktualizujte všechny hráče na stejnou verzi. Android instalujte přes přiložené APK.
+Dialogy postav, povely jednotek včetně Žižky, Krahujce a Vítkova, efekty ostatních ras i anglické nahrávky zůstávají beze změny.
+
+Pro LAN aktualizujte všechny hráče na stejnou verzi.
