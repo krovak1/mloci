@@ -105,8 +105,8 @@ export const Hra = {
     const K = this.S.K, k = this.kl, m = this.mys;
     if (k.has('Insert')) K.u += dt * 1.6;
     if (k.has('Delete')) K.u -= dt * 1.6;
-    let dx = Number(k.has('KeyD')) - Number(k.has('KeyA'));
-    let dz = Number(k.has('KeyS')) - Number(k.has('KeyW'));
+    let dx = Number((k.has('KeyD') || k.has('ArrowRight'))) - Number((k.has('KeyA') || k.has('ArrowLeft')));
+    let dz = Number((k.has('KeyS') || k.has('ArrowDown'))) - Number((k.has('KeyW') || k.has('ArrowUp')));
     // Klávesnice má přednost, aby kurzor u kraje neměnil směr ani rychlost.
     if (!dx && !dz && N.okraj && m.v && !this.zac && !this.box && !this.tahK) {
       const pas = Math.max(14, Math.min(32, Math.round(Math.min(innerWidth, innerHeight) * .025)));
@@ -155,7 +155,12 @@ addEventListener('keydown', e => {
   }
   if (!Hra.bezi || e.target.matches?.('input, textarea, select, [contenteditable=true]')) return;
   const H = Hra;
-  if (/^Key[WASD]$/.test(e.code)) {
+  if (e.code === 'KeyA' && e.altKey && !e.ctrlKey && !e.metaKey && !Menu.otevreno()) {
+    e.preventDefault();
+    if (!e.repeat && H.vybrane().some(q => q.vl === H.ja && D[q.typ].z.length)) H.nastavMod({ typ: 'utok' });
+    return;
+  }
+  if (/^(Key[WASD]|Arrow(Up|Left|Down|Right))$/.test(e.code)) {
     if (!Menu.otevreno() && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       H.kl.add(e.code);

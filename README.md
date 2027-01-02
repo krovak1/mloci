@@ -45,7 +45,9 @@ Kdo hru nemá, může se připojit i prohlížečem na adresu hostitele, napří
 | Uložit skupinu, vyvolat | Ctrl+1, 1 |
 | Speciální zbraně | F5, F6, F7 |
 | Nečinný dělník, armáda, hrdina | F1, F2, F3 |
-| Posun kamery | WASD nebo kurzor u okraje obrazovky |
+| Posun kamery | WASD, šipky nebo kurzor u okraje obrazovky |
+| Útok při přesunu | H nebo Alt+A, pak klik na cíl |
+| Zrušit výrobu | Klik na konkrétní ikonu ve frontě |
 | Otočení a přiblížení | Insert a Delete, kolečko |
 | Pauza, rychlost | P, plus a mínus |
 | Rychlé uložení | F9 |
