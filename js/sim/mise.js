@@ -14,7 +14,8 @@ class Mise {
   get p() { return this.s.mise.p; } get cas() { return this.s.tik / TPS; } get ja() { return this.s.hr[0]; }
   r(vl, ro) { if (ro == 'letec' && !role.lide.letec) ro = 'let'; return role[this.s.hr[vl].rasa][ro] || ro; }
   // ---------- stavění scény
-  baze(vl, kde, del = 6, stavby = [], o = {}) { const B = this.b(kde), h = this.W.zakladna(vl, B.x, B.z, del); this.stavby(vl, B, stavby, o); return h; }
+  baze(vl, kde, del = 6, stavby = [], o = {}) { const B = this.b(kde), h = this.W.zakladna(vl, B.x, B.z, del); (this.p.velitelstvi ??= {})[vl] ??= h.id;
+    this.stavby(vl, B, stavby, o); return h; }
   stavby(vl, kde, L, o = {}) { const W = this.W, B = this.b(kde), ven = [], pr = this.s.vid[this.s.hr[vl].tym], z = pr.slice(); pr.fill(2); if (this.s.hr[vl].rasa == 'mloci') for (let i = 0; i < 9; i++) for (const e of W.s.e.values()) if (e.mk < D[e.typ].mok) { e.mk++; W.mokrad(e); } for (const ro of L) { const typ = this.r(vl, ro), a0 = atan2(this.s.mapa.m / 2 - B.x, this.s.mapa.m / 2 - B.z); if (ro == 'tez') { const l = [...this.s.loz.values()].filter(l => l.dr == 'm' && !l.bud).sort((a, b) => dl(a.x - B.x, a.z - B.z) - dl(b.x - B.x, b.z - B.z))[0]; if (l) ven.push(W.postav(typ, vl, l.x, l.z, 1)); continue; } let hot = null; for (let k = 0; k < 160 && !hot; k++) { const ve = ro == 'vez' || ro == 'vez2', a = ve ? a0 + (W.rnd() - .5) * 2.4 : W.rnd() * PI2, q = (o.min ?? (ve ? 13 : 8)) + W.rnd() * (6 + k * .16), x = B.x + sin(a) * q, zz = B.z + cos(a) * q; if (W.muzeStavet(typ, vl, x, zz) && !(k > 60 && o.vol && this.volno(typ, x, zz))) continue; let bl = 0; for (const l of this.s.loz.values()) if (dl(l.x - x, l.z - zz) < 6.5) bl = 1; for (const e of this.s.e.values()) if (D[e.typ].bud && Math.max(Math.abs(e.x - x), Math.abs(e.z - zz)) < (D[e.typ].s + BUD[typ].s) * C / 2 + 1.5) bl = 1; if (!bl) hot = W.postav(typ, vl, x, zz, 1); } if (hot) { ven.push(hot); if (hot.mk) for (let i = 0; i < 9 && hot.mk; i++) W.mokrad(hot); } } pr.set(z); return ven; }
   volno(typ, x, z) { const d = BUD[typ], [i, j] = this.W.roh(typ, x, z), N = this.W.N; for (let b = 0; b < d.s; b++) for (let a = 0; a < d.s; a++) { const X = i + a, Z = j + b; if (X < 3 || Z < 3 || X >= N - 3 || Z >= N - 3 || this.W.blok[Z * N + X] || this.s.mapa.ter[Z * N + X]) return false; } return true; }
   budova(vl, ro, x, z, o = {}) { const typ = this.r(vl, ro); for (let k = 0; k < 200; k++) { const a = k * 2.4, q = Math.sqrt(k) * 1.3, X = x + cos(a) * q, Z = z + sin(a) * q; if (this.volno(typ, X, Z)) { const e = this.W.postav(typ, vl, X, Z, 1); if (o.hp) { e.mh = Math.round(e.mh * o.hp); e.hp = e.mh; } Object.assign(e, o.dej || {}); return e; } } return null; }
@@ -28,6 +29,25 @@ class Mise {
   // ---------- dotazy
   L(vl, f = null) { const r = []; for (const e of this.s.e.values()) if (e.vl == vl && (!f || (typeof f == 'string' ? D[e.typ].role == f : f(e)))) r.push(e); return r; }
   n(vl, ro, hotove = 1) { return this.L(vl, e => D[e.typ].role == ro && (!D[e.typ].bud || !hotove || e.hot >= 1)).length; }
+  // Staré pozice neukládaly ID cíle. Zajímají nás jen původní startovní parcely.
+  hlavni(vl = 1) {
+    const ids = this.p.velitelstvi ??= {};
+    if (!(vl in ids)) {
+      const start = this.b(this.d.id === 'm18' && vl === 1 ? 2 : vl);
+      const hq = this.L(vl, 'hq').find(e => {
+        // Vrtáky byly vytvořeny až po hnízdě. Náhradní stavba na téže parcele se nepočítá.
+        if (this.d.id === "m4" && e.id >= this.p.v[0]) return false;
+        const [i,j] = this.W.roh(e.typ, start.x, start.z);
+        return e.i === i && e.j === j;
+      });
+      ids[vl] = hq?.id ?? null;
+    }
+    return this.s.e.get(ids[vl]);
+  }
+  znackyVrtaku() {
+    const cile = this.je('vr') ? [this.hlavni()] : this.p.v.map(id => this.s.e.get(id));
+    return cile.filter(Boolean).map(({x,z})=>({x,z,barva:2}));
+  }
   bud(vl) { return this.L(vl, e => D[e.typ].bud).length; }
   zije(e) { return e && this.s.e.has(typeof e == 'object' ? e.id : e); }
   hrd() { return this.L(0, 'hrdina')[0]; }

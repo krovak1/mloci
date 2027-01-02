@@ -1,7 +1,7 @@
 {
   "name": "mloci",
   "productName": "Mloci",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "description": "Mloci: Válka po sto letech, realtimová strategie",
   "main": "main.js",
   "author": "Marek Chromý <krovak1@users.noreply.github.com>",
