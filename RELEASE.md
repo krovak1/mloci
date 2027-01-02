@@ -1,9 +1,8 @@
-## Mloci 1.9.1 – Ovládání a výroba
+## Mloci 1.9.2 – Dvě schémata ovládání
 
-- Kameru lze posouvat šipkami, WASD i kurzorem u okraje obrazovky.
-- Útok při přesunu spustíš klávesou H nebo kombinací Alt+A a kliknutím na cíl.
-- Kliknutím na ikonu ve výrobní frontě zrušíš konkrétní položku a získáš zpět celou cenu.
-- Světlejší mlha války usnadňuje orientaci v terénu. Skryté nepřátelské jednotky zůstávají neviditelné.
-- Ve webové hře je přepínač celé obrazovky také vedle tlačítka Menu.
+V nabídce Nastavení a ovládání vyberte Schéma ovládání. Volba se ukládá na zařízení a lze ji změnit i během bitvy.
 
-Pro LAN aktualizujte všichni na stejnou verzi.
+- WASD (výchozí) – pohyb kamery pomocí WASD, útok při přesunu přes H nebo Alt+A.
+- Šipky – pohyb kamery šipkami, útok při přesunu přes A nebo H.
+
+Po stisku klávesy útoku klikněte na cíl. V obou schématech zůstává posun myší u okrajů, ovládací skupiny a rušení výroby kliknutím na ikonu. Pro LAN aktualizujte všechny hráče na stejnou verzi.

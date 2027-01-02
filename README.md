@@ -45,8 +45,8 @@ Kdo hru nemá, může se připojit i prohlížečem na adresu hostitele, napří
 | Uložit skupinu, vyvolat | Ctrl+1, 1 |
 | Speciální zbraně | F5, F6, F7 |
 | Nečinný dělník, armáda, hrdina | F1, F2, F3 |
-| Posun kamery | WASD, šipky nebo kurzor u okraje obrazovky |
-| Útok při přesunu | H nebo Alt+A, pak klik na cíl |
+| Posun kamery | WASD nebo šipky podle schématu, případně kurzor u okraje |
+| Útok při přesunu | H nebo Alt+A při WASD, A nebo H při šipkách, pak klik na cíl |
 | Zrušit výrobu | Klik na konkrétní ikonu ve frontě |
 | Otočení a přiblížení | Insert a Delete, kolečko |
 | Pauza, rychlost | P, plus a mínus |
@@ -68,7 +68,7 @@ Kontrolu úvodů kampaně a dostupnosti souborů dabingu spustíš příkazem `n
 
 V hlavní nabídce přepneš jazyk tlačítkem **English** nebo **Čeština** vpravo nahoře. Hra si volbu zapamatuje. Uložené pozice i postup kampaní jsou pro oba jazyky společné.
 
-Select **English** at the top right of the main menu for English menus, objectives, subtitles and voices. Both voice packs are included for offline play. Use WASD or move the pointer to the screen edges to pan. Press Space for the next line or Esc to skip a cinematic.
+Select **English** at the top right of the main menu for English menus, objectives, subtitles and voices. Both voice packs are included for offline play. Use WASD or arrows depending on the selected scheme, or move the pointer to the screen edges to pan. Press Space for the next line or Esc to skip a cinematic.
 
 ## Android a Google Play
 
